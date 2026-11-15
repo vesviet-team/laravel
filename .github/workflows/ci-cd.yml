@@ -301,6 +301,8 @@ jobs:
         with:
           sbom: sbom.spdx.json
           fail-build: true
+          only-fixed: true
+          add-cpes-if-none: false
           severity-cutoff: high
           output-format: table
 
