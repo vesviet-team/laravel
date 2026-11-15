@@ -66,6 +66,7 @@ class RegisterSellerAction
                         'shop_slug' => $subdomain, // Slice 1: seeded from subdomain; Admin can rename later
                         'phone' => $data['phone'],
                         'email' => $data['email'] ?? null,
+                        'industry' => $data['industry'] ?? null,
                         'status' => 'active',
                     ]);
 

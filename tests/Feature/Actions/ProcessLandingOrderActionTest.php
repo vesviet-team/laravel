@@ -48,6 +48,8 @@ it('successfully processes landing page order and fires OrderPlaced event', func
         ->and($order->customer_name)->toBe('Nguyen Van A')
         ->and($order->phone)->toBe('0901234567');
 
+    expect($product->fresh()->stock)->toBe(19);
+
     $this->assertDatabaseHas('orders', [
         'id' => $order->id,
         'landing_page_id' => $landingPage->id,

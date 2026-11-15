@@ -300,7 +300,7 @@ jobs:
         uses: anchore/scan-action@v5
         with:
           sbom: sbom.spdx.json
-          fail-build: false
+          fail-build: true
           severity-cutoff: high
           output-format: table
 

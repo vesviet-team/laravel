@@ -6,6 +6,7 @@ use App\Filament\Seller\Pages\Auth\Register;
 use App\Filament\Seller\Pages\Tenancy\EditSellerProfile;
 use App\Http\Middleware\SyncSpatieTenantWithFilament;
 use App\Models\SellerProfile;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -75,20 +76,34 @@ class SellerPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::BODY_END,
-                fn () => Blade::render('
-                    @if(auth()->check() && request()->is("seller*"))
-                        <div class="seller-mobile-bottom-bar">
-                            <a href="/seller" class="{{ request()->is("seller") ? "active" : "" }}">
-                                <x-heroicon-o-home />
-                                <span>Tổng quan</span>
-                            </a>
-                            <a href="/seller/simple-products" class="{{ request()->is("seller/simple-products*") ? "active" : "" }}">
-                                <x-heroicon-o-cube />
-                                <span>Sản phẩm</span>
-                            </a>
-                        </div>
-                    @endif
-                ')
+                function () {
+                    $tenant = Filament::getTenant();
+                    $tenantSlug = $tenant ? ($tenant->subdomain ?? $tenant->getRouteKey()) : null;
+                    $homeUrl = $tenantSlug ? "/seller/{$tenantSlug}" : '/seller';
+                    $productsUrl = $tenantSlug ? "/seller/{$tenantSlug}/simple-products" : '/seller/simple-products';
+                    $homePattern = $tenantSlug ? "seller/{$tenantSlug}" : 'seller';
+                    $productsPattern = $tenantSlug ? "seller/{$tenantSlug}/simple-products*" : 'seller/simple-products*';
+
+                    return Blade::render('
+                        @if(auth()->check() && request()->is("seller*"))
+                            <div class="seller-mobile-bottom-bar">
+                                <a href="{{ $homeUrl }}" class="{{ request()->is($homePattern) ? "active" : "" }}">
+                                    <x-heroicon-o-home />
+                                    <span>Tổng quan</span>
+                                </a>
+                                <a href="{{ $productsUrl }}" class="{{ request()->is($productsPattern) ? "active" : "" }}">
+                                    <x-heroicon-o-cube />
+                                    <span>Sản phẩm</span>
+                                </a>
+                            </div>
+                        @endif
+                    ', [
+                        'homeUrl' => $homeUrl,
+                        'productsUrl' => $productsUrl,
+                        'homePattern' => $homePattern,
+                        'productsPattern' => $productsPattern,
+                    ]);
+                }
             );
     }
 

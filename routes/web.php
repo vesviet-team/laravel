@@ -74,7 +74,7 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.s
 Route::get('/checkout/success/{order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 // Order Tracking
-Route::get('/track-order', [OrderTrackingController::class, 'index'])->name('track-order.index');
+Route::get('/track-order', [OrderTrackingController::class, 'index'])->name('track-order.index')->middleware('throttle:20,1');
 Route::post('/track-order', [OrderTrackingController::class, 'track'])->name('track-order.track')->middleware('throttle:20,1');
 
 // Newsletter

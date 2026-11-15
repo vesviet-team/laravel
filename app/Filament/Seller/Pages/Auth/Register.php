@@ -98,6 +98,7 @@ class Register extends BaseRegister
                     'shop_name' => $data['shop_name'],
                     'phone' => $data['phone'],
                     'email' => $user->email, // Use User's email, not form data (Wizard may not expose it in $data)
+                    'industry' => $data['industry'] ?? null,
                 ]);
 
                 return $user;

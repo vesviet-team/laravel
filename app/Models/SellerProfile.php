@@ -23,6 +23,7 @@ class SellerProfile extends Tenant implements HasName
     protected $fillable = [
         'user_id',
         'shop_name',
+        'industry',
         'subdomain',
         'shop_slug',   // Slice 1: path-based storefront slug — Admin-managed via AdminUpdateSellerSlugAction
         'phone',

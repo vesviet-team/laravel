@@ -7,6 +7,7 @@ use App\Events\OrderPlaced;
 use App\Models\LandingPage;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -27,10 +28,6 @@ class ProcessLandingOrderAction
      */
     public function execute(LandingPage $landingPage, array $data): Order
     {
-        if (! $landingPage->isInStock()) {
-            throw new RuntimeException('Sản phẩm hiện tạm hết hàng.');
-        }
-
         $combo = null;
         if (! empty($data['selectedComboId'])) {
             $combo = collect($landingPage->comboRules())
@@ -42,6 +39,18 @@ class ProcessLandingOrderAction
             : (int) ($landingPage->product?->price ?? 0);
 
         $order = DB::transaction(function () use ($landingPage, $data, $combo, $totalAmount) {
+            if ($landingPage->product_id) {
+                $product = Product::where('id', $landingPage->product_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $product || $product->stock < 1) {
+                    throw new RuntimeException('Sản phẩm hiện tạm hết hàng.');
+                }
+
+                $product->decrement('stock', 1);
+            }
+
             $order = Order::create([
                 'landing_page_id' => $landingPage->id,
                 'order_number' => $this->generateOrderNumber(),

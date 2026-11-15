@@ -17,6 +17,8 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/public/*.php
+!/public/index.php
 /storage/*.key
 /storage/pail
 /vendor

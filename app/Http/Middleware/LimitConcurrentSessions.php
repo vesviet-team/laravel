@@ -5,8 +5,11 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class LimitConcurrentSessions
 {
@@ -84,7 +87,18 @@ class LimitConcurrentSessions
         $customer->active_sessions = $sessions;
         $customer->saveQuietly();
 
-        // In a real implementation, you would also delete the session from the database
-        // \DB::table('sessions')->where('id', $oldestSessionId)->delete();
+        try {
+            Session::getHandler()->destroy($oldestSessionId);
+        } catch (Throwable $e) {
+            // Driver might not support destroy or session already removed
+        }
+
+        try {
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('id', $oldestSessionId)->delete();
+            }
+        } catch (Throwable $e) {
+            // Table not present or query failed
+        }
     }
 }

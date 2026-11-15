@@ -389,8 +389,8 @@ class Product extends Model
                         $album[] = [
                             'url' => $url,
                             'title' => $this->name,
-                            'tag' => 'KhÃ´ng Gian Sá»‘ng',
-                            'caption' => 'Phong cÃ¡ch bÃ i trÃ­ ná»™i tháº¥t Scandinavian hiá»‡n Ä‘áº¡i',
+                            'tag' => 'Không Gian Sống',
+                            'caption' => 'Phong cách bài trí nội thất Scandinavian hiện đại',
                         ];
                     }
                 } elseif (is_array($item) && ! empty($item['url'])) {
@@ -406,13 +406,13 @@ class Product extends Model
         // Fallback structured lookbook album from gallery images
         $gallery = $this->gallery_images;
         $album = [];
-        $tags = ['GÃ³c Studio SÃ¡ng Táº¡o', 'BÃ n Cáº¡nh GiÆ°á»ng & ÄÃ´n TrÆ°ng BÃ y', 'KhÃ´ng Gian PhÃ²ng KhÃ¡ch', 'Nghá»‡ Thuáº­t Xáº¿p Chá»“ng ÄiÃªu Kháº¯c'];
+        $tags = ['Góc Studio Sáng Tạo', 'Bàn Cạnh Giường & Đôn Trưng Bày', 'Không Gian Phòng Khách', 'Nghệ Thuật Xếp Chồng Điêu Khắc'];
         foreach ($gallery as $index => $imgUrl) {
             $album[] = [
                 'url' => $imgUrl,
-                'title' => $this->name.' â€” GÃ³c NhÃ¬n '.($index + 1),
+                'title' => $this->name.' — Góc Nhìn '.($index + 1),
                 'tag' => $tags[$index % count($tags)],
-                'caption' => 'Thiáº¿t káº¿ tá»‘i giáº£n káº¿t há»£p hoÃ n háº£o trong khÃ´ng gian sá»‘ng hiá»‡n Ä‘áº¡i.',
+                'caption' => 'Thiết kế tối giản kết hợp hoàn hảo trong không gian sống hiện đại.',
             ];
         }
 
@@ -420,7 +420,7 @@ class Product extends Model
     }
 
     /**
-     * Thumbnail accessor â€” maps ->thumbnail to primary_image_url.
+     * Thumbnail accessor — maps ->thumbnail to primary_image_url.
      * CartService and views reference ->thumbnail.
      */
     public function getThumbnailAttribute(): ?string
@@ -433,7 +433,7 @@ class Product extends Model
      */
     public function getFormattedPriceAttribute(): string
     {
-        return number_format($this->price, 0, ',', '.').'â‚«';
+        return number_format($this->price, 0, ',', '.').'₫';
     }
 
     /**
@@ -442,7 +442,7 @@ class Product extends Model
     public function getFormattedCompareAtPriceAttribute(): ?string
     {
         if ($this->compare_at_price) {
-            return number_format($this->compare_at_price, 0, ',', '.').'â‚«';
+            return number_format($this->compare_at_price, 0, ',', '.').'₫';
         }
 
         return null;

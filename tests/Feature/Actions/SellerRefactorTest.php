@@ -140,11 +140,13 @@ test('SF-03: RegisterSellerAction creates SellerProfile and SellerPage atomicall
     $sellerProfile = app(RegisterSellerAction::class)->execute($user, [
         'shop_name' => 'Test Shop',
         'phone' => '0901234567',
+        'industry' => 'fashion',
     ]);
 
     expect($sellerProfile)->toBeInstanceOf(SellerProfile::class)
         ->and($sellerProfile->user_id)->toBe($user->id)
-        ->and($sellerProfile->status)->toBe('active');
+        ->and($sellerProfile->status)->toBe('active')
+        ->and($sellerProfile->industry)->toBe('fashion');
 
     // SellerPage must have been provisioned
     expect(SellerPage::where('seller_id', $sellerProfile->id)->count())->toBe(1);

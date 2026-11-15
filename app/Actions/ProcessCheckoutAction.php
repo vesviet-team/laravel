@@ -229,6 +229,9 @@ class ProcessCheckoutAction
                     $legacyCoupon->incrementUsage();
                 }
 
+                // Initialize payment gateway metadata (e.g. VietQR generation, instructions) atomically
+                app(PaymentGatewayManager::class)->process($order);
+
                 return $order;
             });
 
@@ -236,9 +239,6 @@ class ProcessCheckoutAction
             // Phase 3: Post-Transaction Finalization
             // -------------------------------------------------------------
             $this->cartService->clear();
-
-            // Initialize payment gateway metadata (e.g. VietQR generation, instructions)
-            app(PaymentGatewayManager::class)->process($order);
 
             // Dispatch domain event post-commit for asynchronous notifications
             OrderPlaced::dispatch($order);

@@ -54,9 +54,49 @@ class VietQrPaymentDriver implements PaymentGatewayInterface
 
     public function verifyCallback(array $payload): bool
     {
-        // For automated bank webhook providers (e.g. Casso / SeVa / Web2M)
-        // Can verify signature if secret is present
-        return true;
+        $secret = config('services.banking.webhook_secret');
+        if (empty($secret) || ! is_string($secret)) {
+            return false;
+        }
+
+        $signature = $payload['signature'] ?? $payload['secure_token'] ?? $payload['x-signature'] ?? null;
+        $token = $payload['token'] ?? null;
+
+        if (empty($signature) && empty($token)) {
+            return false;
+        }
+
+        if (! empty($token) && hash_equals($secret, (string) $token)) {
+            return true;
+        }
+
+        if (! empty($signature)) {
+            $dataToSign = $payload;
+            unset($dataToSign['signature'], $dataToSign['secure_token'], $dataToSign['x-signature']);
+            ksort($dataToSign);
+
+            $computedHmac = hash_hmac('sha256', json_encode($dataToSign), $secret);
+            if (hash_equals($computedHmac, (string) $signature)) {
+                return true;
+            }
+
+            if (isset($payload['data'])) {
+                $dataContent = is_array($payload['data']) ? json_encode($payload['data']) : (string) $payload['data'];
+                $dataHmac = hash_hmac('sha256', $dataContent, $secret);
+                if (hash_equals($dataHmac, (string) $signature)) {
+                    return true;
+                }
+            }
+
+            if (isset($payload['raw_data']) && is_string($payload['raw_data'])) {
+                $rawHmac = hash_hmac('sha256', $payload['raw_data'], $secret);
+                if (hash_equals($rawHmac, (string) $signature)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function markPaid(Order $order, string $transactionId, array $payload = []): void
