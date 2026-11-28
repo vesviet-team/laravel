@@ -278,10 +278,11 @@ jobs:
 
       - name: Resolve MySQL Service Endpoint
         run: |
-          MYSQL_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${{ job.services.mysql.id }}")
-          HOST_GW=$(ip route show default | awk '{print $3}' | head -n1)
+          MYSQL_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' "${{ job.services.mysql.id }}" | awk 'NF{print $1; exit}')
+          DOCKER_GW=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{println .Gateway}}{{end}}' "${{ job.services.mysql.id }}" | awk 'NF{print $1; exit}')
+          HOST_GW=$(php -r 'foreach (@file("/proc/net/route") ?: [] as $l) { $c = preg_split("/\s+/", trim($l)); if (isset($c[1], $c[2]) && $c[1] === "00000000" && $c[2] !== "00000000") { echo inet_ntop(pack("V", hexdec($c[2]))); break; } }')
           MAPPED_PORT="${{ job.services.mysql.ports['3306'] }}"
-          CANDIDATES="${MYSQL_IP}:3306 127.0.0.1:${MAPPED_PORT} ${HOST_GW}:${MAPPED_PORT}"
+          CANDIDATES="${HOST_GW}:${MAPPED_PORT} ${DOCKER_GW}:${MAPPED_PORT} 127.0.0.1:${MAPPED_PORT} ${MYSQL_IP}:3306"
           echo "Probing MySQL candidates: ${CANDIDATES}"
 
           for attempt in $(seq 1 10); do
@@ -289,12 +290,13 @@ jobs:
               h="${endpoint%%:*}"
               p="${endpoint##*:}"
               [ -z "$h" ] || [ -z "$p" ] && continue
-              if php -r "try { new PDO('mysql:host='.\$argv[1].';port='.\$argv[2].';dbname=laravel_test', 'root', 'secret', [PDO::ATTR_TIMEOUT => 2]); exit(0); } catch (Throwable \$e) { exit(1); }" "$h" "$p"; then
+              if ERR=$(php -r 'try { new PDO("mysql:host=".$argv[1].";port=".$argv[2].";dbname=laravel_test", "root", "secret", [PDO::ATTR_TIMEOUT => 2]); exit(0); } catch (Throwable $e) { fwrite(STDERR, $e->getMessage()); exit(1); }' "$h" "$p" 2>&1); then
                 echo "Resolved MySQL endpoint: ${h}:${p}"
                 echo "DB_HOST=${h}" >> "$GITHUB_ENV"
                 echo "DB_PORT=${p}" >> "$GITHUB_ENV"
                 exit 0
               fi
+              echo "  [attempt ${attempt}] ${h}:${p} failed: ${ERR}"
             done
             sleep 2
           done
