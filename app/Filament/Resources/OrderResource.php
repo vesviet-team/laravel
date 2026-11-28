@@ -36,8 +36,14 @@ class OrderResource extends Resource
                         Forms\Components\Select::make('payment_method')
                             ->options([
                                 'cod' => 'Cash on Delivery',
+                                'banking' => 'Chuyển khoản ngân hàng (VietQR)',
+                                'vietqr' => 'VietQR',
                             ])
                             ->disabled(),
+                        Forms\Components\TextInput::make('payment_status')->disabled(),
+                        Forms\Components\TextInput::make('payment_transaction_id')->disabled(),
+                        Forms\Components\DateTimePicker::make('paid_at')->disabled(),
+                        Forms\Components\DateTimePicker::make('payment_expires_at')->disabled(),
                         Forms\Components\TextInput::make('utm_source')->disabled(),
                     ])->columns(2),
 
@@ -95,11 +101,30 @@ class OrderResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label())
                     ->color(fn (OrderStatus $state): string => $state->color()),
+                Tables\Columns\TextColumn::make('payment_status')
+                    ->label('Thanh toán')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state, Order $record): string => $record->payment_status_label)
+                    ->color(fn (?string $state): string => match ($state) {
+                        'paid' => 'success',
+                        'failed', 'expired' => 'danger',
+                        'refunded' => 'info',
+                        default => 'warning',
+                    }),
                 Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options(OrderStatus::class),
+                Tables\Filters\SelectFilter::make('payment_status')
+                    ->label('Trạng thái thanh toán')
+                    ->options([
+                        'unpaid' => 'Chưa thanh toán',
+                        'paid' => 'Đã thanh toán',
+                        'expired' => 'Quá hạn thanh toán',
+                        'failed' => 'Thanh toán thất bại',
+                        'refunded' => 'Đã hoàn tiền',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\Action::make('cancel_order')

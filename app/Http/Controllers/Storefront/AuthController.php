@@ -55,11 +55,21 @@ class AuthController extends Controller
             ]);
         }
 
-        if (Auth::guard('customer')->attempt($credentials, $remember)) {
+        if ($customer && Hash::check($credentials['password'], $customer->password)) {
             $this->clearLoginAttempts($request);
-
-            $customer = Auth::guard('customer')->user();
             $customer->resetFailedLoginAttempts();
+
+            // Challenge 2FA BEFORE establishing an authenticated session or remember token.
+            if ($customer->two_factor_enabled) {
+                Session::migrate(true);
+                $request->session()->put('2fa:customer_id', $customer->id);
+                $request->session()->put('2fa:remember', $remember);
+                $request->session()->put('2fa:intended', $request->session()->pull('url.intended', route('account.orders')));
+
+                return redirect()->route('account.2fa.challenge');
+            }
+
+            Auth::guard('customer')->login($customer, $remember);
 
             if ($remember) {
                 $customer->regenerateRememberToken();
@@ -68,23 +78,9 @@ class AuthController extends Controller
             Session::migrate(true);
 
             // Merge any guest session cart into the customer's DB cart.
-            // This ensures items added before login are preserved cross-device.
             $guestCart = session()->get('cart', []);
             if (! empty($guestCart)) {
-                $this->cartService->mergeGuestCartToDB(
-                    Auth::guard('customer')->user(),
-                    $guestCart
-                );
-            }
-
-            // Check if 2FA is enabled
-            if ($customer->two_factor_enabled) {
-                // Store the intended URL and redirect to 2FA challenge
-                $request->session()->put('2fa:customer_id', $customer->id);
-                $request->session()->put('2fa:remember', $remember);
-                $request->session()->put('2fa:intended', $request->session()->pull('url.intended', route('account.orders')));
-
-                return redirect()->route('account.2fa.challenge');
+                $this->cartService->mergeGuestCartToDB($customer, $guestCart);
             }
 
             return redirect()->intended(route('account.orders'))
@@ -113,9 +109,9 @@ class AuthController extends Controller
 
     public function verifyTwoFactor(TwoFactorVerifyRequest $request)
     {
-        $customerId = $request->session()->pull('2fa:customer_id');
-        $remember = $request->session()->pull('2fa:remember', false);
-        $intended = $request->session()->pull('2fa:intended', route('account.orders'));
+        $customerId = $request->session()->get('2fa:customer_id');
+        $remember = (bool) $request->session()->get('2fa:remember', false);
+        $intended = $request->session()->get('2fa:intended', route('account.orders'));
 
         if (! $customerId) {
             return redirect()->route('account.login');
@@ -124,6 +120,8 @@ class AuthController extends Controller
         $customer = Customer::find($customerId);
 
         if (! $customer || ! $customer->two_factor_enabled) {
+            $request->session()->forget(['2fa:customer_id', '2fa:remember', '2fa:intended']);
+
             return redirect()->route('account.login');
         }
 
@@ -144,6 +142,8 @@ class AuthController extends Controller
                 'code' => 'Mã xác thực hoặc mã khôi phục không chính xác.',
             ]);
         }
+
+        $request->session()->forget(['2fa:customer_id', '2fa:remember', '2fa:intended']);
 
         // Complete login
         Auth::guard('customer')->login($customer, $remember);

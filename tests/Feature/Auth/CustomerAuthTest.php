@@ -10,13 +10,16 @@
  */
 
 use App\Models\Customer;
+use App\Services\TwoFactorService;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use PragmaRX\Google2FA\Google2FA;
 
 uses(RefreshDatabase::class);
 
@@ -553,5 +556,133 @@ describe('Password Reset', function () {
             'password_confirmation' => 'New-Password!!',
         ])
             ->assertSessionHasErrors('password');
+    });
+});
+
+// ============================================================
+// Two-Factor Authentication Login Security (SEC-01 / SEC-02)
+// ============================================================
+
+describe('Two-Factor Authentication Login Security', function () {
+    test('2FA-enabled login stays guest before challenge and blocks direct account access', function () {
+        $twoFactor = app(TwoFactorService::class);
+        $secret = $twoFactor->generateSecret();
+
+        $customer = Customer::factory()->create([
+            'email' => '2fa-user@example.com',
+            'password' => Hash::make('Secret123!'),
+            'remember_token' => null,
+            'two_factor_enabled' => true,
+            'two_factor_secret' => $secret,
+            'two_factor_recovery_codes' => ['REC12345', 'REC67890'],
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->post(route('account.login'), [
+            'email' => '2fa-user@example.com',
+            'password' => 'Secret123!',
+            'remember' => true,
+        ])
+            ->assertRedirect(route('account.2fa.challenge'));
+
+        $this->assertGuest('customer');
+        expect($customer->fresh()->remember_token)->toBeNull();
+        expect(session('2fa:customer_id'))->toBe($customer->id);
+
+        $this->get(route('account.orders'))
+            ->assertRedirect(route('login'));
+    });
+
+    test('wrong TOTP code preserves 2FA session so valid retry succeeds', function () {
+        $twoFactor = app(TwoFactorService::class);
+        $secret = $twoFactor->generateSecret();
+
+        $customer = Customer::factory()->create([
+            'email' => '2fa-retry@example.com',
+            'password' => Hash::make('Secret123!'),
+            'two_factor_enabled' => true,
+            'two_factor_secret' => $secret,
+            'two_factor_recovery_codes' => ['REC12345'],
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->post(route('account.login'), [
+            'email' => '2fa-retry@example.com',
+            'password' => 'Secret123!',
+        ])->assertRedirect(route('account.2fa.challenge'));
+
+        $this->post(route('account.2fa.verify'), ['code' => '000000'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertGuest('customer');
+        expect(session('2fa:customer_id'))->toBe($customer->id);
+
+        $validOtp = (new Google2FA)->getCurrentOtp($secret);
+
+        $this->post(route('account.2fa.verify'), ['code' => $validOtp])
+            ->assertRedirect(route('account.orders'));
+
+        $this->assertAuthenticatedAs($customer, 'customer');
+        expect(session('2fa:customer_id'))->toBeNull();
+    });
+
+    test('valid recovery code completes 2FA login and is single-use', function () {
+        $twoFactor = app(TwoFactorService::class);
+        $secret = $twoFactor->generateSecret();
+
+        $customer = Customer::factory()->create([
+            'email' => '2fa-recovery@example.com',
+            'password' => Hash::make('Secret123!'),
+            'two_factor_enabled' => true,
+            'two_factor_secret' => $secret,
+            'two_factor_recovery_codes' => ['REC12345', 'REC67890'],
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->post(route('account.login'), [
+            'email' => '2fa-recovery@example.com',
+            'password' => 'Secret123!',
+        ])->assertRedirect(route('account.2fa.challenge'));
+
+        $this->post(route('account.2fa.verify'), ['recovery_code' => 'rec12345'])
+            ->assertRedirect(route('account.orders'));
+
+        $this->assertAuthenticatedAs($customer, 'customer');
+        expect($customer->fresh()->two_factor_recovery_codes)->toBe(['REC67890']);
+    });
+
+    test('2FA secret and recovery codes are encrypted at rest in database', function () {
+        $twoFactor = app(TwoFactorService::class);
+        $secret = $twoFactor->generateSecret();
+
+        $customer = Customer::factory()->create([
+            'two_factor_enabled' => true,
+            'two_factor_secret' => $secret,
+            'two_factor_recovery_codes' => ['REC12345'],
+        ]);
+
+        $raw = DB::table('customers')->where('id', $customer->id)->first();
+        expect($raw->two_factor_secret)->not->toBe($secret)
+            ->and($raw->two_factor_recovery_codes)->not->toContain('REC12345')
+            ->and($customer->fresh()->two_factor_secret)->toBe($secret)
+            ->and($customer->fresh()->two_factor_recovery_codes)->toBe(['REC12345']);
+    });
+
+    test('password reset endpoint enforces rate limiting', function () {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('account.password.update'), [
+                'token' => 'invalid-token',
+                'email' => 'ratelimit@example.com',
+                'password' => 'New-Password123!',
+                'password_confirmation' => 'New-Password123!',
+            ]);
+        }
+
+        $this->post(route('account.password.update'), [
+            'token' => 'invalid-token',
+            'email' => 'ratelimit@example.com',
+            'password' => 'New-Password123!',
+            'password_confirmation' => 'New-Password123!',
+        ])->assertStatus(429);
     });
 });

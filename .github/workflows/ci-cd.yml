@@ -235,12 +235,71 @@ jobs:
           DB_DATABASE: ':memory:'
 
   # ──────────────────────────────────────────────────────────────
+  # Stage 2b: MySQL 8.0 Parity & Concurrency Tests
+  # ──────────────────────────────────────────────────────────────
+  test-mysql:
+    name: Run Tests (MySQL 8.0 Parity)
+    runs-on: [self-hosted, linux, x64, docker]
+    needs: lint
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: laravel_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -psecret"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, bcmath, soap, intl, gd, exif, iconv
+          coverage: none
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Verify Migration Symmetry & Run Tests (MySQL 8.0)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate:fresh --force
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+          php artisan test
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: laravel_test
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+
+  # ──────────────────────────────────────────────────────────────
   # Stage 3: Container Image Build & Security Scan
   # ──────────────────────────────────────────────────────────────
   build:
     name: Build and Push Docker Image
     runs-on: [self-hosted, linux, x64, docker]
-    needs: test
+    needs: [test, test-mysql]
     if: github.ref == 'refs/heads/main'
     outputs:
       image_tag: ${{ steps.vars.outputs.short_sha }}
@@ -270,29 +329,21 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to the Container registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
+      - name: Build local Docker image for SBOM scan
         uses: docker/build-push-action@v6
         with:
           context: .
           file: docker/php/Dockerfile.prod
-          push: true
-          tags: |
-            ghcr.io/vesviet-team/laravel:${{ steps.vars.outputs.short_sha }}
-            ghcr.io/vesviet-team/laravel:main
+          push: false
+          load: true
+          tags: ghcr.io/vesviet-team/laravel:${{ steps.vars.outputs.short_sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Generate SBOM
         uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/vesviet-team/laravel:main
+          image: ghcr.io/vesviet-team/laravel:${{ steps.vars.outputs.short_sha }}
           format: spdx-json
           output-file: sbom.spdx.json
 
@@ -305,6 +356,24 @@ jobs:
           add-cpes-if-none: false
           severity-cutoff: high
           output-format: table
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push verified Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/php/Dockerfile.prod
+          push: true
+          tags: |
+            ghcr.io/vesviet-team/laravel:${{ steps.vars.outputs.short_sha }}
+            ghcr.io/vesviet-team/laravel:main
+          cache-from: type=gha
 
   # ──────────────────────────────────────────────────────────────
   # Stage 4: GitOps Deployment Notification / Trigger
@@ -324,7 +393,8 @@ jobs:
       - name: Install Kustomize
         run: |
           mkdir -p bin
-          curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash -s -- 5.4.3 bin
+          curl -fsSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.4.3/kustomize_v5.4.3_linux_amd64.tar.gz" | tar -xz -C bin
+          chmod +x bin/kustomize
           echo "$GITHUB_WORKSPACE/bin" >> $GITHUB_PATH
 
       - name: Update Laravel Image Tag

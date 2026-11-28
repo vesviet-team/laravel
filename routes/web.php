@@ -15,6 +15,7 @@ use App\Http\Controllers\Storefront\NewsletterController;
 use App\Http\Controllers\Storefront\NotificationPreferenceController;
 use App\Http\Controllers\Storefront\OrderTrackingController;
 use App\Http\Controllers\Storefront\PageController;
+use App\Http\Controllers\Storefront\PaymentWebhookController;
 use App\Http\Controllers\Storefront\PrivacyController;
 use App\Http\Controllers\Storefront\ProfileController;
 use App\Http\Controllers\Storefront\ReferralController;
@@ -72,6 +73,7 @@ Route::get('/products/{slug}', [CatalogController::class, 'show'])->name('produc
 Route::get('/checkout', CheckoutFlow::class)->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware('throttle:checkout');
 Route::get('/checkout/success/{order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::post('/webhooks/vietqr', [PaymentWebhookController::class, 'vietqr'])->name('webhooks.vietqr')->middleware('throttle:60,1');
 
 // Order Tracking
 Route::get('/track-order', [OrderTrackingController::class, 'index'])->name('track-order.index')->middleware('throttle:20,1');
@@ -91,7 +93,7 @@ Route::prefix('account')->name('account.')->group(function () {
         Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
         Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:5,1');
         Route::get('/reset-password/{token}', [AuthController::class, 'showResetForm'])->name('password.reset');
-        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update')->middleware('throttle:5,1');
 
         // Two-Factor Authentication Challenge (after successful password auth)
         Route::get('/2fa/challenge', [AuthController::class, 'showTwoFactorChallenge'])->name('2fa.challenge');

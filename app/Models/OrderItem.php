@@ -19,6 +19,7 @@ class OrderItem extends Model
         'price_at_purchase',
         'quantity',
         'is_flash_sale',
+        'flash_sale_item_id',
     ];
 
     protected $casts = [
@@ -40,6 +41,11 @@ class OrderItem extends Model
     public function productVariant()
     {
         return $this->belongsTo(ProductVariant::class);
+    }
+
+    public function flashSaleItem()
+    {
+        return $this->belongsTo(FlashSaleItem::class);
     }
 
     /**

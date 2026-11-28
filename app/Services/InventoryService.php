@@ -33,18 +33,26 @@ class InventoryService
         foreach ($items as $item) {
             // Deduct Flash Sale stock if applicable
             if ($item->is_flash_sale) {
-                $flashSaleItem = FlashSaleItem::where('product_id', $item->product_id)
-                    ->whereHas('flashSale', function ($q) {
-                        $q->where('status', 'active');
-                    })
-                    ->lockForUpdate()
-                    ->first();
+                $flashSaleItem = $item->flash_sale_item_id
+                    ? FlashSaleItem::lockForUpdate()->find($item->flash_sale_item_id)
+                    : FlashSaleItem::where('product_id', $item->product_id)
+                        ->whereHas('flashSale', function ($q) {
+                            $q->where('status', 'active')
+                                ->where('start_time', '<=', now())
+                                ->where('end_time', '>=', now());
+                        })
+                        ->lockForUpdate()
+                        ->first();
 
                 if ($flashSaleItem) {
                     if ($flashSaleItem->sold_quantity + $item->quantity > $flashSaleItem->quantity) {
                         throw new InsufficientStockException("Hết hàng flash sale: {$item->product_name}");
                     }
                     $flashSaleItem->increment('sold_quantity', $item->quantity);
+
+                    if (! $item->flash_sale_item_id) {
+                        $item->update(['flash_sale_item_id' => $flashSaleItem->id]);
+                    }
                 }
             }
 
@@ -80,13 +88,18 @@ class InventoryService
 
         foreach ($items as $item) {
             if ($item->is_flash_sale) {
-                $flashSaleItem = FlashSaleItem::where('product_id', $item->product_id)
-                    ->orderBy('id', 'desc')
-                    ->lockForUpdate()
-                    ->first();
+                $flashSaleItem = $item->flash_sale_item_id
+                    ? FlashSaleItem::lockForUpdate()->find($item->flash_sale_item_id)
+                    : FlashSaleItem::where('product_id', $item->product_id)
+                        ->orderBy('id', 'desc')
+                        ->lockForUpdate()
+                        ->first();
 
                 if ($flashSaleItem) {
-                    $flashSaleItem->decrement('sold_quantity', $item->quantity);
+                    $restoreQty = min((int) $item->quantity, max(0, (int) $flashSaleItem->sold_quantity));
+                    if ($restoreQty > 0) {
+                        $flashSaleItem->decrement('sold_quantity', $restoreQty);
+                    }
                 }
             }
 

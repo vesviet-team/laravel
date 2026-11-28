@@ -3,6 +3,7 @@
 use App\Actions\ProcessSellerQuickOrderAction;
 use App\Events\SellerOrderPlaced;
 use App\Exceptions\SellerActionException;
+use App\Http\Middleware\SyncSpatieTenantWithFilament;
 use App\Models\Product;
 use App\Models\SellerPage;
 use App\Models\SellerProfile;
@@ -10,6 +11,7 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Livewire\Livewire;
 use Spatie\Multitenancy\Models\Tenant;
 use Spatie\Permission\Models\Role;
 
@@ -132,4 +134,13 @@ test('User canAccessPanel differentiates seller vs admin panels', function () {
     $user->refresh();
     expect($user->sellerProfile)->not->toBeNull();
     expect($user->canAccessPanel($sellerPanel))->toBeTrue();
+});
+
+test('SellerPanel registers SyncSpatieTenantWithFilament as persistent tenant middleware', function () {
+    $sellerPanel = Filament::getPanel('seller');
+
+    expect($sellerPanel->getTenantMiddleware())
+        ->toContain(SyncSpatieTenantWithFilament::class)
+        ->and(Livewire::getPersistentMiddleware())
+        ->toContain(SyncSpatieTenantWithFilament::class);
 });

@@ -51,7 +51,26 @@ class ProcessCheckoutAction
         // Resolve customer identity
         $customerId = $customerData['customer_id'] ?? auth('customer')->id() ?? null;
 
-        // Idempotency lock: guard against rapid double-clicks and concurrent submissions
+        // -------------------------------------------------------------
+        // Phase 1: Pre-Lock Validation & External Network Calls
+        // -------------------------------------------------------------
+        $cartItems = $this->cartService->getCartItemsDetails();
+
+        if (empty($cartItems)) {
+            throw new EmptyCartException('Giỏ hàng của bạn đang trống.');
+        }
+
+        $subtotal = (float) $this->cartService->calculateTotal();
+
+        $customer = $customerId ? Customer::find($customerId) : null;
+        $customerEmail = trim((string) ($customerData['email'] ?? ($customer?->email ?? '')));
+
+        // Resolve external shipping rates BEFORE acquiring the short-lived checkout lock
+        $shippingFee = (float) $this->resolveShippingFee($customerData, $cartItems);
+
+        $normalizedCouponCode = $couponCode ? strtoupper(trim($couponCode)) : null;
+
+        // Idempotency lock: guard against rapid double-clicks during DB mutation
         $lockKey = $customerId
             ? "checkout:lock:customer:{$customerId}"
             : 'checkout:lock:guest:'.md5(($customerData['phone'] ?? '').':'.($customerData['email'] ?? '').':'.session()->getId());
@@ -63,25 +82,6 @@ class ProcessCheckoutAction
         }
 
         try {
-            // -------------------------------------------------------------
-            // Phase 1: Pre-Transaction Validation & External Network Calls
-            // -------------------------------------------------------------
-            $cartItems = $this->cartService->getCartItemsDetails();
-
-            if (empty($cartItems)) {
-                throw new EmptyCartException('Giỏ hàng của bạn đang trống.');
-            }
-
-            $subtotal = (float) $this->cartService->calculateTotal();
-
-            $customer = $customerId ? Customer::find($customerId) : null;
-            $customerEmail = trim((string) ($customerData['email'] ?? ($customer?->email ?? '')));
-
-            // Resolve external shipping rates OUTSIDE database transaction
-            $shippingFee = (float) $this->resolveShippingFee($customerData, $cartItems);
-
-            $normalizedCouponCode = $couponCode ? strtoupper(trim($couponCode)) : null;
-
             // -------------------------------------------------------------
             // Phase 2: Atomic DB Transaction with Concurrency Locking
             // -------------------------------------------------------------

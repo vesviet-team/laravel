@@ -5,6 +5,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Policies\RolePolicy;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -99,6 +100,7 @@ test('authenticated user without view_order permission gets 403 on invoice pdf',
 test('user with view_order permission can download invoice pdf', function () {
     Permission::findOrCreate('view_order', 'web');
     $order = makeOrder();
+    Filament::setCurrentPanel(null);
 
     $response = $this->actingAs(User::factory()->afterCreating(function (User $user) {
         $user->givePermissionTo('view_order');

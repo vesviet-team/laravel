@@ -55,7 +55,8 @@ class Customer extends Authenticatable
         'privacy_consent' => 'array',
         'two_factor_enabled' => 'boolean',
         'two_factor_confirmed_at' => 'datetime',
-        'two_factor_recovery_codes' => 'array',
+        'two_factor_secret' => 'encrypted',
+        'two_factor_recovery_codes' => 'encrypted:array',
     ];
 
     public function orders()

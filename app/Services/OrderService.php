@@ -72,6 +72,7 @@ class OrderService
                 'quantity' => $item['quantity'],
                 'subtotal' => $item['price'] * $item['quantity'],
                 'is_flash_sale' => ! empty($item['is_flash_sale']),
+                'flash_sale_item_id' => $item['flash_sale_item_id'] ?? null,
             ]);
         }
 

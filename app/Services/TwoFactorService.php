@@ -75,15 +75,22 @@ class TwoFactorService
     }
 
     /**
-     * Verify and consume a recovery code.
+     * Verify and consume a recovery code using constant-time comparison.
      */
     public function verifyRecoveryCode(Customer $customer, string $code): bool
     {
         $codes = $customer->two_factor_recovery_codes ?? [];
         $code = strtoupper(trim($code));
 
-        if (($key = array_search($code, $codes)) !== false) {
-            unset($codes[$key]);
+        $matchedKey = null;
+        foreach ($codes as $key => $storedCode) {
+            if (hash_equals((string) $storedCode, $code)) {
+                $matchedKey = $key;
+            }
+        }
+
+        if ($matchedKey !== null) {
+            unset($codes[$matchedKey]);
             $customer->two_factor_recovery_codes = array_values($codes);
             $customer->save();
 

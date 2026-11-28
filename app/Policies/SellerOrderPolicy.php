@@ -54,6 +54,10 @@ class SellerOrderPolicy
      */
     public function create(User $user): bool
     {
+        if (! $this->isSellerPanel()) {
+            return $user->can('create_order');
+        }
+
         return false;
     }
 
@@ -79,6 +83,10 @@ class SellerOrderPolicy
      */
     public function delete(User $user, Order $order): bool
     {
+        if (! $this->isSellerPanel()) {
+            return $user->can('delete_order');
+        }
+
         return false;
     }
 
@@ -88,6 +96,10 @@ class SellerOrderPolicy
      */
     public function deleteAny(User $user): bool
     {
+        if (! $this->isSellerPanel()) {
+            return $user->can('delete_any_order');
+        }
+
         return false;
     }
 
@@ -96,6 +108,10 @@ class SellerOrderPolicy
      */
     public function restore(User $user, Order $order): bool
     {
+        if (! $this->isSellerPanel()) {
+            return $user->can('restore_order');
+        }
+
         return false;
     }
 
@@ -104,27 +120,23 @@ class SellerOrderPolicy
      */
     public function forceDelete(User $user, Order $order): bool
     {
+        if (! $this->isSellerPanel()) {
+            return $user->can('force_delete_order');
+        }
+
         return false;
     }
 
     // ─── Private helpers ────────────────────────────────────────────────────
 
-    /**
-     * Returns true only when evaluated inside the Seller Filament Panel,
-     * OR when no Filament panel is active (CLI / test / queue context).
-     *
-     * The admin panel always registers its panel ID as 'admin' — it will
-     * never be null when an admin is browsing. null means we are in a
-     * non-HTTP context (Pest, tinker, queue worker) where seller logic
-     * is the correct scope for this policy class.
-     */
     private function isSellerPanel(): bool
     {
+        if (request()?->routeIs('admin.*')) {
+            return false;
+        }
+
         $panel = Filament::getCurrentPanel();
 
-        // null  → test / CLI / queue — apply seller ownership logic
-        // 'seller' → Seller Filament Panel — apply seller ownership logic
-        // 'admin'  → Admin Filament Panel — fall through to Spatie can() checks
         return $panel === null || $panel->getId() === 'seller';
     }
 

@@ -20,8 +20,12 @@ class CancelOrderAction
      *
      * @throws Exception
      */
-    public function execute(Order $order): bool
-    {
+    public function execute(
+        Order $order,
+        ?string $note = null,
+        bool $markPaymentExpired = false,
+        bool $recordHistory = false
+    ): bool {
         $currentStatus = $order->status instanceof OrderStatus ? $order->status : OrderStatus::tryFrom($order->status);
 
         if ($currentStatus === OrderStatus::Cancelled) {
@@ -32,13 +36,27 @@ class CancelOrderAction
             throw new Exception('Không thể huỷ đơn hàng đang giao hoặc đã giao.');
         }
 
-        DB::transaction(function () use ($order) {
-            $order->update(['status' => OrderStatus::Cancelled]);
+        DB::transaction(function () use ($order, $currentStatus, $note, $markPaymentExpired, $recordHistory) {
+            $updates = ['status' => OrderStatus::Cancelled];
+            if ($markPaymentExpired) {
+                $updates['payment_status'] = 'expired';
+            }
 
+            $order->update($updates);
             $order->loadMissing('items');
 
-            // Restore inventory
+            // Restore inventory atomically inside the same transaction
             $this->inventoryService->restoreStock($order);
+
+            if ($recordHistory) {
+                $order->histories()->create([
+                    'seller_id' => $order->seller_id,
+                    'user_id' => auth()->id(),
+                    'old_status' => $currentStatus?->value,
+                    'new_status' => OrderStatus::Cancelled->value,
+                    'note' => $note,
+                ]);
+            }
         });
 
         OrderCancelled::dispatch($order);

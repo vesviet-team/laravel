@@ -14,8 +14,8 @@ class TwoFactorVerifyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => ['required', 'string', 'size:6', "regex:/^\d{6}$/"],
-            'recovery_code' => ['nullable', 'string', 'size:8'],
+            'code' => ['nullable', 'required_without:recovery_code', 'string', 'size:6', "regex:/^\d{6}$/"],
+            'recovery_code' => ['nullable', 'required_without:code', 'string', 'size:8'],
         ];
     }
 

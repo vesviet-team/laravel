@@ -14,7 +14,7 @@ class GoshipService
     protected string $token;
 
     /** Default timeout in seconds for all Goship API calls. */
-    protected int $timeout = 8;
+    protected int $timeout = 4;
 
     public function __construct()
     {
@@ -29,7 +29,7 @@ class GoshipService
     {
         return Http::withToken($this->token)
             ->timeout($this->timeout)
-            ->retry(2, 200, throw: false);
+            ->retry(1, 200, throw: false);
     }
 
     /**

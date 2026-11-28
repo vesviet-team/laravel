@@ -19,7 +19,7 @@ class UpdateOrderStatusAction
      *
      * @throws Exception
      */
-    public function execute(Order $order, OrderStatus|string $newStatus, ?string $note = null): bool
+    public function execute(Order $order, OrderStatus|string $newStatus, ?string $note = null, ?string $waybillId = null): bool
     {
         $newStatusEnum = $newStatus instanceof OrderStatus ? $newStatus : OrderStatus::tryFrom($newStatus);
 
@@ -37,18 +37,18 @@ class UpdateOrderStatusAction
             throw new Exception("Không thể chuyển trạng thái từ '{$currentStatus->label()}' sang '{$newStatusEnum->label()}'.");
         }
 
-        // If transitioning to cancelled, delegate to CancelOrderAction
+        // Delegate cancellation so stock restoration and history logging share one atomic transaction
         if ($newStatusEnum === OrderStatus::Cancelled) {
-            $this->cancelOrderAction->execute($order);
-
-            // CancelOrderAction already handles inventory, but we still want to log the history note
-            $this->recordHistory($order, $currentStatus, $newStatusEnum, $note);
-
-            return true;
+            return $this->cancelOrderAction->execute($order, note: $note, recordHistory: true);
         }
 
-        DB::transaction(function () use ($order, $currentStatus, $newStatusEnum, $note) {
-            $order->update(['status' => $newStatusEnum]);
+        DB::transaction(function () use ($order, $currentStatus, $newStatusEnum, $note, $waybillId) {
+            $updates = ['status' => $newStatusEnum];
+            if ($waybillId !== null && trim($waybillId) !== '') {
+                $updates['waybill_id'] = trim($waybillId);
+            }
+
+            $order->update($updates);
             $this->recordHistory($order, $currentStatus, $newStatusEnum, $note);
         });
 

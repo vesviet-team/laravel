@@ -14,7 +14,6 @@ use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -73,7 +72,15 @@ class SellerPanelProvider extends PanelProvider
             ->profile()
             ->tenantMiddleware([
                 SyncSpatieTenantWithFilament::class,
-            ])
+            ], isPersistent: true)
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="stylesheet" href="/css/seller-panel.css" />',
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="stylesheet" href="/css/seller-theme.css" />',
+            )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
                 function () {
@@ -109,19 +116,7 @@ class SellerPanelProvider extends PanelProvider
 
     public function boot(): void
     {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::HEAD_END,
-            fn (): string => '<link rel="stylesheet" href="/css/seller-panel.css" />',
-        );
-
-        // Seller theme CSS is injected via direct link tag instead of
-        // viteTheme() to avoid Vite manifest coupling — the theme is
-        // a small Tailwind layer and shipping it as a plain CSS file
-        // (pre-built and committed to public/css/) removes the build
-        // dependency for Filament rendering.
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::HEAD_END,
-            fn (): string => '<link rel="stylesheet" href="/css/seller-theme.css" />',
-        );
+        // Seller theme stylesheets are registered on $panel->renderHook() above
+        // so they stay scoped to the Seller panel instead of leaking into /admin.
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\OrderResource\Pages;
 
+use App\Actions\ConfirmOrderPaymentAction;
 use App\Actions\UpdateOrderStatusAction;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\OrderResource;
@@ -20,6 +21,46 @@ class EditOrder extends EditRecord
         $currentStatus = $this->record->status instanceof OrderStatus ? $this->record->status : OrderStatus::tryFrom($this->record->status);
 
         return [
+            Actions\Action::make('mark_paid')
+                ->label('Xác nhận đã thanh toán')
+                ->icon('heroicon-o-banknotes')
+                ->color('success')
+                ->form([
+                    TextInput::make('transaction_id')
+                        ->label('Mã giao dịch ngân hàng')
+                        ->required()
+                        ->default(fn () => 'MANUAL-'.now()->format('YmdHis')),
+                ])
+                ->requiresConfirmation()
+                ->visible(fn (): bool => $this->record->payment_method !== 'cod'
+                    && ! $this->record->isPaid()
+                    && ! $currentStatus?->isTerminal())
+                ->action(function (array $data) {
+                    try {
+                        app(ConfirmOrderPaymentAction::class)->execute(
+                            order: $this->record,
+                            transactionId: $data['transaction_id'],
+                            source: 'admin'
+                        );
+                        $this->refreshFormData([
+                            'status_label',
+                            'payment_status',
+                            'payment_transaction_id',
+                            'paid_at',
+                        ]);
+                        Notification::make()
+                            ->title('Đã xác nhận thanh toán')
+                            ->success()
+                            ->send();
+                    } catch (\Throwable $e) {
+                        Notification::make()
+                            ->title('Không thể xác nhận thanh toán')
+                            ->body($e->getMessage())
+                            ->danger()
+                            ->send();
+                    }
+                }),
+
             Actions\Action::make('confirm_order')
                 ->label('Xác nhận đơn')
                 ->icon('heroicon-o-check-circle')
@@ -48,7 +89,11 @@ class EditOrder extends EditRecord
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $currentStatus === OrderStatus::Processing)
                 ->action(function (array $data) {
-                    $this->updateStatus(OrderStatus::Shipped, 'Mã vận đơn: '.$data['waybill_id']);
+                    $this->updateStatus(
+                        OrderStatus::Shipped,
+                        'Mã vận đơn: '.$data['waybill_id'],
+                        $data['waybill_id']
+                    );
                 }),
 
             Actions\Action::make('deliver_order')
@@ -74,10 +119,10 @@ class EditOrder extends EditRecord
         ];
     }
 
-    protected function updateStatus(OrderStatus $newStatus, ?string $note = null): void
+    protected function updateStatus(OrderStatus $newStatus, ?string $note = null, ?string $waybillId = null): void
     {
         try {
-            app(UpdateOrderStatusAction::class)->execute($this->record, $newStatus, $note);
+            app(UpdateOrderStatusAction::class)->execute($this->record, $newStatus, $note, $waybillId);
             $this->refreshFormData(['status_label']);
             Notification::make()
                 ->title('Chuyển trạng thái thành công')

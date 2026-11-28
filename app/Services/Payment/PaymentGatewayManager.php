@@ -17,7 +17,7 @@ class PaymentGatewayManager
         return match (strtolower(trim($method))) {
             'cod' => app(CodPaymentDriver::class),
             'vietqr', 'banking' => app(VietQrPaymentDriver::class),
-            default => app(CodPaymentDriver::class),
+            default => throw new \InvalidArgumentException("Unsupported payment method: {$method}"),
         };
     }
 

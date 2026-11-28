@@ -6,7 +6,6 @@ use App\Actions\CancelOrderAction;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class CancelExpiredUnpaidOrdersCommand extends Command
@@ -51,13 +50,12 @@ class CancelExpiredUnpaidOrdersCommand extends Command
         $cancelled = 0;
         foreach ($expiredOrders as $order) {
             try {
-                DB::transaction(function () use ($cancelOrderAction, $order) { // ADR-S2: exception allowed — Command wraps action execution and status update atomically
-                    $cancelOrderAction->execute($order);
-
-                    $order->update([
-                        'payment_status' => 'expired',
-                    ]);
-                });
+                $cancelOrderAction->execute(
+                    order: $order,
+                    note: 'Tự động huỷ do quá hạn thanh toán.',
+                    markPaymentExpired: true,
+                    recordHistory: true
+                );
 
                 Log::info('Order auto-cancelled due to payment expiration', [
                     'order_id' => $order->id,

@@ -245,9 +245,11 @@ class CartService
             }
 
             // Override price with flash sale price if applicable (Flash sale takes precedence)
+            $flashSaleItemId = null;
             if (isset($flashSaleItems[$productId])) {
                 $price = (float) $flashSaleItems[$productId]->price;
                 $isFlashSale = true;
+                $flashSaleItemId = $flashSaleItems[$productId]->id;
             }
 
             $items[] = [
@@ -263,6 +265,7 @@ class CartService
                 'quantity' => $quantity,
                 'subtotal' => $price * $quantity,
                 'is_flash_sale' => $isFlashSale,
+                'flash_sale_item_id' => $flashSaleItemId,
                 'is_catalog_promoted' => ($promotedResult !== null && ! $isFlashSale),
                 'promoted_result' => $promotedResult?->toArray(),
                 'image_path' => $imagePath ?? null,
