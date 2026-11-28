@@ -48,11 +48,25 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->dropForeign(['customer_id']);
+                $table->dropForeign(['landing_page_id']);
+            });
+        }
+
         Schema::table('orders', function (Blueprint $table) {
             $table->dropIndex('orders_status_created_at_index');
             $table->dropIndex('orders_customer_status_index');
             $table->dropIndex('orders_landing_page_id_index');
         });
+
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->foreign('customer_id')->references('id')->on('customers')->nullOnDelete();
+                $table->foreign('landing_page_id')->references('id')->on('landing_pages')->nullOnDelete();
+            });
+        }
 
         if (Schema::hasColumn('landing_pages', 'status')) {
             Schema::table('landing_pages', function (Blueprint $table) {

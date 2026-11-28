@@ -49,6 +49,12 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('categories', function (Blueprint $table) {
+                $table->dropForeign(['parent_id']);
+            });
+        }
+
         Schema::table('categories', function (Blueprint $table) {
             $table->dropIndex('categories_parent_sort_idx');
             $table->dropIndex('categories_visible_level_idx');
@@ -66,5 +72,11 @@ return new class extends Migration
                 'structured_data',
             ]);
         });
+
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('categories', function (Blueprint $table) {
+                $table->foreign('parent_id')->references('id')->on('categories')->nullOnDelete();
+            });
+        }
     }
 };

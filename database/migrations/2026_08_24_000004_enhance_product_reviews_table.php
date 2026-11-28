@@ -56,6 +56,14 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('product_reviews', function (Blueprint $table) {
+                $table->dropForeign(['moderated_by']);
+                $table->dropForeign(['product_id']);
+                $table->dropForeign(['customer_id']);
+            });
+        }
+
         Schema::table('product_reviews', function (Blueprint $table) {
             $table->dropIndex('reviews_product_status_verified_idx');
             $table->dropIndex('reviews_customer_product_idx');
@@ -75,5 +83,12 @@ return new class extends Migration
                 'seller_responded_at',
             ]);
         });
+
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('product_reviews', function (Blueprint $table) {
+                $table->foreign('product_id')->references('id')->on('products')->cascadeOnDelete();
+                $table->foreign('customer_id')->references('id')->on('customers')->cascadeOnDelete();
+            });
+        }
     }
 };

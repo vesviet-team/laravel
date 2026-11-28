@@ -62,6 +62,12 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('products', function (Blueprint $table) {
+                $table->dropForeign(['category_id']);
+            });
+        }
+
         Schema::table('products', function (Blueprint $table) {
             $table->dropIndex('products_catalog_idx');
             $table->dropIndex('products_category_status_idx');
@@ -84,5 +90,11 @@ return new class extends Migration
                 'tags',
             ]);
         });
+
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('products', function (Blueprint $table) {
+                $table->foreign('category_id')->references('id')->on('categories')->nullOnDelete();
+            });
+        }
     }
 };

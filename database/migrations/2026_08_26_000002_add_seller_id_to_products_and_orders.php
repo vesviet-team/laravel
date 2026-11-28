@@ -31,10 +31,10 @@ return new class extends Migration
         });
 
         Schema::table('products', function (Blueprint $table) {
+            $table->dropForeign(['seller_id']);
             $table->dropUnique('products_seller_slug_unique');
             $table->unique('slug', 'products_slug_unique');
 
-            $table->dropForeign(['seller_id']);
             $table->dropColumn(['seller_id', 'show_on_marketplace', 'options_json']);
         });
     }
