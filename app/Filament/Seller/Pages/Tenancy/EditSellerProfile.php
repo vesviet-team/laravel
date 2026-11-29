@@ -4,12 +4,12 @@ namespace App\Filament\Seller\Pages\Tenancy;
 
 use App\Actions\UpdateSellerProfileAction;
 use App\Exceptions\SellerActionException;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Tenancy\EditTenantProfile;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -29,10 +29,10 @@ class EditSellerProfile extends EditTenantProfile
         return 'Thông tin cửa hàng';
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make('Thông tin chung')
                     ->schema([
                         TextInput::make('shop_name')

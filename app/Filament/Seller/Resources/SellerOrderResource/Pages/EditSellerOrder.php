@@ -6,7 +6,7 @@ use App\Actions\UpdateSellerOrderStatusAction;
 use App\Enums\OrderStatus;
 use App\Exceptions\SellerActionException;
 use App\Filament\Seller\Resources\SellerOrderResource;
-use Filament\Actions;
+use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -34,7 +34,7 @@ class EditSellerOrder extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\ViewAction::make(),
+            ViewAction::make(),
         ];
     }
 

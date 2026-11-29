@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Storefront;
 
+use __PHP_Incomplete_Class;
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Category;
@@ -45,9 +46,9 @@ class HomepageController extends Controller
         if (
             ! is_array($banners) ||
             ! isset($banners['heroSlides']) ||
-            $banners['heroSlides'] instanceof \__PHP_Incomplete_Class ||
-            (isset($banners['promoBanners']) && $banners['promoBanners'] instanceof \__PHP_Incomplete_Class) ||
-            (isset($banners['collectionBanners']) && $banners['collectionBanners'] instanceof \__PHP_Incomplete_Class)
+            $banners['heroSlides'] instanceof __PHP_Incomplete_Class ||
+            (isset($banners['promoBanners']) && $banners['promoBanners'] instanceof __PHP_Incomplete_Class) ||
+            (isset($banners['collectionBanners']) && $banners['collectionBanners'] instanceof __PHP_Incomplete_Class)
         ) {
             Cache::forget('home_banners');
             $banners = [

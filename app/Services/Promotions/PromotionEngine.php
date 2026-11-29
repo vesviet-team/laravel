@@ -2,6 +2,7 @@
 
 namespace App\Services\Promotions;
 
+use __PHP_Incomplete_Class;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\PromotionRule;
@@ -63,7 +64,7 @@ class PromotionEngine
                 ->get()
         );
 
-        if (! $rules instanceof Collection || ($rules->isNotEmpty() && $rules->first() instanceof \__PHP_Incomplete_Class)) {
+        if (! $rules instanceof Collection || ($rules->isNotEmpty() && $rules->first() instanceof __PHP_Incomplete_Class)) {
             Cache::forget(PromotionRuleObserver::CATALOG_RULES_CACHE_KEY);
             $rules = PromotionRule::query()
                 ->catalogRules()

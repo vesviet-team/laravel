@@ -2,39 +2,47 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\FlashSaleResource\Pages;
-use App\Filament\Resources\FlashSaleResource\RelationManagers;
+use App\Filament\Resources\FlashSaleResource\Pages\CreateFlashSale;
+use App\Filament\Resources\FlashSaleResource\Pages\EditFlashSale;
+use App\Filament\Resources\FlashSaleResource\Pages\ListFlashSales;
+use App\Filament\Resources\FlashSaleResource\RelationManagers\ItemsRelationManager;
 use App\Models\FlashSale;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class FlashSaleResource extends Resource
 {
     protected static ?string $model = FlashSale::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-bolt';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
 
-    protected static ?string $navigationGroup = 'Marketing';
+    protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
     protected static ?int $navigationSort = 3;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')->required()->maxLength(255),
-                Forms\Components\Select::make('status')
+        return $schema
+            ->components([
+                TextInput::make('name')->required()->maxLength(255),
+                Select::make('status')
                     ->options([
                         'active' => 'Active',
                         'inactive' => 'Inactive',
                     ])
                     ->default('active')
                     ->required(),
-                Forms\Components\DateTimePicker::make('start_time')->required(),
-                Forms\Components\DateTimePicker::make('end_time')->required(),
+                DateTimePicker::make('start_time')->required(),
+                DateTimePicker::make('end_time')->required(),
             ]);
     }
 
@@ -42,10 +50,10 @@ class FlashSaleResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('start_time')->dateTime()->sortable(),
-                Tables\Columns\TextColumn::make('end_time')->dateTime()->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('start_time')->dateTime()->sortable(),
+                TextColumn::make('end_time')->dateTime()->sortable(),
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
@@ -54,18 +62,18 @@ class FlashSaleResource extends Resource
                     }),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'active' => 'Active',
                         'inactive' => 'Inactive',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -73,16 +81,16 @@ class FlashSaleResource extends Resource
     public static function getRelations(): array
     {
         return [
-            RelationManagers\ItemsRelationManager::class,
+            ItemsRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListFlashSales::route('/'),
-            'create' => Pages\CreateFlashSale::route('/create'),
-            'edit' => Pages\EditFlashSale::route('/{record}/edit'),
+            'index' => ListFlashSales::route('/'),
+            'create' => CreateFlashSale::route('/create'),
+            'edit' => EditFlashSale::route('/{record}/edit'),
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Throwable;
 
 class CreateSellerProductAction
@@ -20,7 +21,7 @@ class CreateSellerProductAction
                 return Product::create($data);
             });
         } catch (Throwable $e) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'Không thể tạo sản phẩm: '.$e->getMessage(),
                 0,
                 $e

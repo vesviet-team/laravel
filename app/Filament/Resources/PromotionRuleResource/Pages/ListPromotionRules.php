@@ -4,9 +4,9 @@ namespace App\Filament\Resources\PromotionRuleResource\Pages;
 
 use App\Filament\Resources\PromotionRuleResource;
 use App\Models\PromotionRule;
-use Filament\Actions;
-use Filament\Resources\Components\Tab;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListPromotionRules extends ListRecords
@@ -16,7 +16,7 @@ class ListPromotionRules extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('Tạo Khuyến Mãi Mới')
                 ->icon('heroicon-o-plus'),
         ];

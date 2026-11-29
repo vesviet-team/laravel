@@ -2,15 +2,32 @@
 
 namespace App\Filament\Seller\Resources;
 
-use App\Filament\Seller\Resources\SimpleProductResource\Pages;
+use App\Filament\Seller\Resources\SimpleProductResource\Pages\CreateSimpleProduct;
+use App\Filament\Seller\Resources\SimpleProductResource\Pages\EditSimpleProduct;
+use App\Filament\Seller\Resources\SimpleProductResource\Pages\ListSimpleProducts;
 use App\Models\Product;
 use App\Policies\SellerProductPolicy;
 use App\Services\AiCopywriterService;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -32,28 +49,28 @@ class SimpleProductResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Sản phẩm';
 
-    protected static ?string $navigationIcon = 'heroicon-o-cube';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
-    protected static ?string $navigationGroup = 'Sản phẩm';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sản phẩm';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Thông tin cơ bản')
+        return $schema
+            ->components([
+                Section::make('Thông tin cơ bản')
                     ->schema([
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->label('Tên sản phẩm')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function (string $operation, $state, Forms\Set $set) {
+                            ->afterStateUpdated(function (string $operation, $state, Set $set) {
                                 if ($operation === 'create') {
                                     $set('slug', Str::slug($state));
                                 }
                             }),
 
-                        Forms\Components\TextInput::make('slug')
+                        TextInput::make('slug')
                             ->label('Đường dẫn (Slug)')
                             ->required()
                             ->maxLength(255)
@@ -63,7 +80,7 @@ class SimpleProductResource extends Resource
                                 ignoreRecord: true
                             ),
 
-                        Forms\Components\FileUpload::make('image_path')
+                        FileUpload::make('image_path')
                             ->label('Ảnh sản phẩm')
                             ->image()
                             ->imageResizeMode('cover')
@@ -72,13 +89,13 @@ class SimpleProductResource extends Resource
                             ->directory(fn () => 'sellers/'.(Filament::getTenant()?->id ?? 'default').'/products')
                             ->visibility('public'),
 
-                        Forms\Components\RichEditor::make('description')
+                        RichEditor::make('description')
                             ->label('Mô tả sản phẩm')
                             ->hintAction(
-                                Forms\Components\Actions\Action::make('ai_copywriter')
+                                Action::make('ai_copywriter')
                                     ->label('✨ AI Viết hộ')
                                     ->icon('heroicon-o-sparkles')
-                                    ->action(function (Forms\Set $set, Forms\Get $get) {
+                                    ->action(function (Set $set, Get $get) {
                                         $productName = $get('name');
                                         if (! $productName) {
                                             return;
@@ -90,32 +107,32 @@ class SimpleProductResource extends Resource
                             ),
                     ]),
 
-                Forms\Components\Section::make('Giá & Kho')
+                Section::make('Giá & Kho')
                     ->schema([
-                        Forms\Components\TextInput::make('price')
+                        TextInput::make('price')
                             ->label('Giá bán (VND)')
                             ->numeric()
                             ->required(),
 
-                        Forms\Components\TextInput::make('compare_at_price')
+                        TextInput::make('compare_at_price')
                             ->label('Giá gốc gạch ngang (VND)')
                             ->numeric(),
 
-                        Forms\Components\TextInput::make('stock')
+                        TextInput::make('stock')
                             ->label('Số lượng có sẵn')
                             ->numeric()
                             ->default(100)
                             ->required(),
                     ]),
 
-                Forms\Components\Section::make('Hiển thị & Trạng thái')
+                Section::make('Hiển thị & Trạng thái')
                     ->schema([
-                        Forms\Components\Toggle::make('is_visible')
+                        Toggle::make('is_visible')
                             ->label('Hiển thị trên trang bán hàng')
                             ->helperText('Tắt để ẩn sản phẩm khỏi trang của bạn')
                             ->default(true),
 
-                        Forms\Components\Select::make('status')
+                        Select::make('status')
                             ->label('Trạng thái')
                             ->options([
                                 'draft' => 'Bản nháp',
@@ -125,11 +142,11 @@ class SimpleProductResource extends Resource
                             ->default('published')
                             ->required(),
 
-                        Forms\Components\Toggle::make('is_purchasable')
+                        Toggle::make('is_purchasable')
                             ->label('Cho phép mua hàng')
                             ->default(true),
 
-                        Forms\Components\Toggle::make('is_featured')
+                        Toggle::make('is_featured')
                             ->label('Sản phẩm nổi bật')
                             ->default(false),
                     ])->columns(2),
@@ -140,21 +157,21 @@ class SimpleProductResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('image_path')
+                ImageColumn::make('image_path')
                     ->label('Hình ảnh')
                     ->square(),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Tên sản phẩm')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('price')
+                TextColumn::make('price')
                     ->label('Giá bán')
                     ->money('VND')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('stock')
+                TextColumn::make('stock')
                     ->label('Kho')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Trạng thái')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -169,24 +186,24 @@ class SimpleProductResource extends Resource
                         'archived' => 'Đã lưu trữ',
                         default => $state,
                     }),
-                Tables\Columns\ToggleColumn::make('is_visible')
+                ToggleColumn::make('is_visible')
                     ->label('Hiển thị'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'draft' => 'Bản nháp',
                         'published' => 'Đã xuất bản',
                         'archived' => 'Đã lưu trữ',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -225,9 +242,9 @@ class SimpleProductResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListSimpleProducts::route('/'),
-            'create' => Pages\CreateSimpleProduct::route('/create'),
-            'edit' => Pages\EditSimpleProduct::route('/{record}/edit'),
+            'index' => ListSimpleProducts::route('/'),
+            'create' => CreateSimpleProduct::route('/create'),
+            'edit' => EditSimpleProduct::route('/{record}/edit'),
         ];
     }
 }

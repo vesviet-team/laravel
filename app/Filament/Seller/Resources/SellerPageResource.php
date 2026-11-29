@@ -2,12 +2,29 @@
 
 namespace App\Filament\Seller\Resources;
 
-use App\Filament\Seller\Resources\SellerPageResource\Pages;
+use App\Filament\Seller\Resources\SellerPageResource\Pages\EditSellerPage;
+use App\Filament\Seller\Resources\SellerPageResource\Pages\ListSellerPages;
 use App\Models\SellerPage;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Builder;
+use Filament\Forms\Components\Builder\Block;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Flex;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class SellerPageResource extends Resource
@@ -18,27 +35,27 @@ class SellerPageResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Trang cửa hàng';
 
-    protected static ?string $navigationIcon = 'heroicon-o-window';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-window';
 
     // We only need one page per seller, so we can use a custom approach or standard resource
     // For a single page, often a Page component is better than a Resource, but Resource works if we restrict creation.
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Split::make([
-                    Forms\Components\Section::make('Cấu hình trang (Tương tự Carrd)')
+        return $schema
+            ->components([
+                Flex::make([
+                    Section::make('Cấu hình trang (Tương tự Carrd)')
                         ->schema([
-                            Forms\Components\Tabs::make('Tabs')
+                            Tabs::make('Tabs')
                                 ->tabs([
-                                    Forms\Components\Tabs\Tab::make('Giao diện')
+                                    Tab::make('Giao diện')
                                         ->icon('heroicon-o-paint-brush')
                                         ->schema([
-                                            Forms\Components\ColorPicker::make('theme_config.primary_color')
+                                            ColorPicker::make('theme_config.primary_color')
                                                 ->label('Màu chủ đạo')
                                                 ->default('#3b82f6'),
-                                            Forms\Components\Select::make('theme_config.font')
+                                            Select::make('theme_config.font')
                                                 ->label('Font chữ')
                                                 ->options([
                                                     'Inter' => 'Inter',
@@ -46,7 +63,7 @@ class SellerPageResource extends Resource
                                                     'Playfair Display' => 'Playfair Display',
                                                 ])
                                                 ->default('Inter'),
-                                            Forms\Components\Select::make('theme_config.mode')
+                                            Select::make('theme_config.mode')
                                                 ->label('Chế độ (Sáng/Tối)')
                                                 ->options([
                                                     'light' => 'Sáng',
@@ -55,49 +72,49 @@ class SellerPageResource extends Resource
                                                 ->default('light'),
                                         ]),
 
-                                    Forms\Components\Tabs\Tab::make('Nội dung (Blocks)')
+                                    Tab::make('Nội dung (Blocks)')
                                         ->icon('heroicon-o-bars-3-bottom-left')
                                         ->schema([
-                                            Forms\Components\Builder::make('blocks')
+                                            Builder::make('blocks')
                                                 ->label('Các thành phần trang')
                                                 ->blocks([
-                                                    Forms\Components\Builder\Block::make('hero')
+                                                    Block::make('hero')
                                                         ->label('Hero / Banner')
                                                         ->schema([
-                                                            Forms\Components\TextInput::make('title')->label('Tiêu đề chính')->required(),
-                                                            Forms\Components\TextInput::make('subtitle')->label('Tiêu đề phụ'),
-                                                            Forms\Components\FileUpload::make('background_image')->label('Ảnh nền')->image(),
+                                                            TextInput::make('title')->label('Tiêu đề chính')->required(),
+                                                            TextInput::make('subtitle')->label('Tiêu đề phụ'),
+                                                            FileUpload::make('background_image')->label('Ảnh nền')->image(),
                                                         ]),
-                                                    Forms\Components\Builder\Block::make('products')
+                                                    Block::make('products')
                                                         ->label('Danh sách Sản phẩm')
                                                         ->schema([
-                                                            Forms\Components\TextInput::make('title')->label('Tiêu đề phần')->default('Sản phẩm nổi bật'),
-                                                            Forms\Components\Select::make('limit')
+                                                            TextInput::make('title')->label('Tiêu đề phần')->default('Sản phẩm nổi bật'),
+                                                            Select::make('limit')
                                                                 ->label('Số lượng hiển thị')
                                                                 ->options([4 => 4, 8 => 8, 12 => 12])
                                                                 ->default(8),
                                                         ]),
-                                                    Forms\Components\Builder\Block::make('media')
+                                                    Block::make('media')
                                                         ->label('Hình ảnh / Video')
                                                         ->schema([
-                                                            Forms\Components\FileUpload::make('image')->image(),
-                                                            Forms\Components\TextInput::make('youtube_url')->url()->label('Hoặc link Youtube'),
+                                                            FileUpload::make('image')->image(),
+                                                            TextInput::make('youtube_url')->url()->label('Hoặc link Youtube'),
                                                         ]),
-                                                    Forms\Components\Builder\Block::make('faq')
+                                                    Block::make('faq')
                                                         ->label('Hỏi đáp (FAQ)')
                                                         ->schema([
-                                                            Forms\Components\Repeater::make('questions')
+                                                            Repeater::make('questions')
                                                                 ->schema([
-                                                                    Forms\Components\TextInput::make('q')->label('Hỏi')->required(),
-                                                                    Forms\Components\Textarea::make('a')->label('Đáp')->required(),
+                                                                    TextInput::make('q')->label('Hỏi')->required(),
+                                                                    Textarea::make('a')->label('Đáp')->required(),
                                                                 ]),
                                                         ]),
-                                                    Forms\Components\Builder\Block::make('socials')
+                                                    Block::make('socials')
                                                         ->label('Mạng xã hội')
                                                         ->schema([
-                                                            Forms\Components\TextInput::make('facebook')->url(),
-                                                            Forms\Components\TextInput::make('instagram')->url(),
-                                                            Forms\Components\TextInput::make('tiktok')->url(),
+                                                            TextInput::make('facebook')->url(),
+                                                            TextInput::make('instagram')->url(),
+                                                            TextInput::make('tiktok')->url(),
                                                         ]),
                                                 ])
                                                 ->collapsible()
@@ -105,14 +122,14 @@ class SellerPageResource extends Resource
                                         ]),
                                 ]),
 
-                            Forms\Components\Toggle::make('is_published')
+                            Toggle::make('is_published')
                                 ->label('Xuất bản trang (Công khai)')
                                 ->default(false),
                         ])->grow(true),
 
-                    Forms\Components\Section::make('Xem trước (Preview)')
+                    Section::make('Xem trước (Preview)')
                         ->schema([
-                            Forms\Components\View::make('filament.seller.components.mobile-preview-frame'),
+                            View::make('filament.seller.components.mobile-preview-frame'),
                         ])->grow(false)->extraAttributes(['style' => 'min-width: 350px; width: 350px;']),
                 ])->from('md'),
             ])->columns(1);
@@ -122,30 +139,30 @@ class SellerPageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('seller.shop_name')
+                TextColumn::make('seller.shop_name')
                     ->label('Cửa hàng'),
-                Tables\Columns\IconColumn::make('is_published')
+                IconColumn::make('is_published')
                     ->label('Trạng thái')
                     ->boolean(),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('view_live')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('view_live')
                     ->label('Xem trang trực tiếp')
                     ->url(fn (SellerPage $record): string => 'https://'.$record->seller->subdomain.'.'.config('app.url'))
                     ->openUrlInNewTab(),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListSellerPages::route('/'),
-            'edit' => Pages\EditSellerPage::route('/{record}/edit'),
+            'index' => ListSellerPages::route('/'),
+            'edit' => EditSellerPage::route('/{record}/edit'),
         ];
     }
 }

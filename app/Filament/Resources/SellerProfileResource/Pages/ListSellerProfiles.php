@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\SellerProfileResource\Pages;
 
 use App\Filament\Resources\SellerProfileResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListSellerProfiles extends ListRecords
@@ -13,7 +13,7 @@ class ListSellerProfiles extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

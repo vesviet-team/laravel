@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -94,7 +95,7 @@ class AiCopywriterService
 
             return $this->getStaticFallback($productName);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::warning('AI Copywriter timeout or exception: '.$e->getMessage(), [
                 'product_name' => $productName,
             ]);

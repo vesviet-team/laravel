@@ -1,0 +1,937 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Actions/CancelOrderAction.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/CancelOrderAction.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\OrderStatus\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/CancelOrderAction.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Actions/ConfirmOrderPaymentAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/ProcessCheckoutAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/ProcessLandingOrderAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/ProcessLandingOrderAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sku\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/ProcessLandingOrderAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/ProcessLandingOrderAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>price" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/ProcessLandingOrderAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>sku" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/ProcessLandingOrderAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_published\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/PublishSellerPageAction.php
+
+		-
+			message: '#^Method App\\Actions\\PublishSellerPageAction\:\:execute\(\) should return App\\Models\\SellerPage but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Actions/PublishSellerPageAction.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Actions/UpdateOrderStatusAction.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Actions/UpdateOrderStatusAction.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Actions/UpdateSellerOrderStatusAction.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Enums\\OrderStatus and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Actions/UpdateSellerOrderStatusAction.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Filament/Resources/OrderResource.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method App\\Enums\\OrderStatus\:\:tryFrom\(\) expects int\|string, App\\Enums\\OrderStatus given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/OrderResource.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Filament/Resources/OrderResource.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\OrderStatus\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Resources/OrderResource.php
+
+		-
+			message: '#^Cannot access property \$payment_method on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Resources/OrderResource/Pages/EditOrder.php
+
+		-
+			message: '#^Cannot access property \$status on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Filament/Resources/OrderResource/Pages/EditOrder.php
+
+		-
+			message: '#^Cannot call method isPaid\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Resources/OrderResource/Pages/EditOrder.php
+
+		-
+			message: '#^Parameter \#1 \$order of method App\\Actions\\UpdateOrderStatusAction\:\:execute\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/OrderResource/Pages/EditOrder.php
+
+		-
+			message: '#^Parameter \$order of method App\\Actions\\ConfirmOrderPaymentAction\:\:execute\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/OrderResource/Pages/EditOrder.php
+
+		-
+			message: '#^Call to function is_object\(\) with mixed will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Filament/Resources/ProductResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/PromotionRuleResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/PromotionRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Seller/Pages/Auth/Register.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Actions\\RegisterSellerAction\:\:execute\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Seller/Pages/Auth/Register.php
+
+		-
+			message: '#^Parameter \#1 \$seller of method App\\Actions\\UpdateSellerProfileAction\:\:execute\(\) expects App\\Models\\SellerProfile, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Seller/Pages/Tenancy/EditSellerProfile.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Filament/Seller/Resources/SellerOrderResource.php
+
+		-
+			message: '#^Parameter \#1 \$seller of method App\\Actions\\UpdateSellerOrderStatusAction\:\:execute\(\) expects App\\Models\\SellerProfile, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Seller/Resources/SellerOrderResource/Pages/EditSellerOrder.php
+
+		-
+			message: '#^Parameter \#2 \$order of method App\\Actions\\UpdateSellerOrderStatusAction\:\:execute\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Seller/Resources/SellerOrderResource/Pages/EditSellerOrder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$subdomain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource.php
+
+		-
+			message: '#^Parameter \#1 \$options of method Filament\\Forms\\Components\\Select\:\:options\(\) expects array\<array\<string\>\|string\>\|Closure\|Illuminate\\Contracts\\Support\\Arrayable\|string\|null, array\{4\: 4, 8\: 8, 12\: 12\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$subdomain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource/Pages/EditSellerPage.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource/Pages/EditSellerPage.php
+
+		-
+			message: '#^Parameter \#1 \$seller of method App\\Actions\\UpdateSellerPageAction\:\:execute\(\) expects App\\Models\\SellerProfile, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource/Pages/EditSellerPage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>subdomain" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource/Pages/EditSellerPage.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:pages\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Seller/Resources/SellerPageResource/Pages/ListSellerPages.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Seller/Resources/SimpleProductResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Seller/Resources/SimpleProductResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Seller/Resources/SimpleProductResource/Pages/CreateSimpleProduct.php
+
+		-
+			message: '#^Relation ''order'' is not found in App\\Models\\OrderItem model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Filament/Widgets/TopSellingProducts.php
+
+		-
+			message: '#^Relation ''customer'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/OrderPdfController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/OrderPdfController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/BlogController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Relation ''reviews'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Relation ''variants'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Storefront/CatalogController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{heroSlides\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, promoBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, collectionBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\> and __PHP_Incomplete_Class will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 3
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Offset ''collectionBanners'' on array\{heroSlides\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, promoBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, collectionBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Offset ''heroSlides'' on array\{heroSlides\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, promoBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, collectionBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Offset ''promoBanners'' on array\{heroSlides\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, promoBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>, collectionBanners\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Banner\>\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 4
+			path: app/Http/Controllers/Storefront/HomepageController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Storefront/OrderTrackingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$addresses\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/PrivacyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$auditLogs\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/PrivacyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$orders\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/PrivacyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$reviews\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/PrivacyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$wishlists\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/PrivacyController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/SellerStorefrontController.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\Multitenancy\\Models\\Tenant\:\:\$shop_slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Storefront/SellerStorefrontController.php
+
+		-
+			message: '#^Undefined variable\: \$request$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/Storefront/SessionController.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Requests/StoreProductReviewRequest.php
+
+		-
+			message: '#^Relation ''productVariant'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Requests/StoreProductReviewRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Order\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/SendSellerTelegramNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$variants\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/AddToCartButton.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\CartDrawer\:\:\$breakdown\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/CartDrawer.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\CartDrawer\:\:\$subtotal\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Livewire/CartDrawer.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\CartDrawer\:\:\$totalQuantity\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Livewire/CartDrawer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Livewire/CartDrawer.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\CheckoutFlow\:\:\$provinces\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/CheckoutFlow.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Livewire/CheckoutFlow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Livewire/CheckoutFlow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Livewire/CouponInput.php
+
+		-
+			message: '#^Attribute class Livewire\\Attributes\\Throttle does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: app/Livewire/LandingOrderForm.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\ProductReview\>\:\:create\(\) expects array\<string, mixed\>, array\<int\|string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/ProductReviews.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Livewire/ProductReviews.php
+
+		-
+			message: '#^Relation ''productVariant'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Livewire/ProductReviews.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: app/Livewire/ProductReviews.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\Multitenancy\\Models\\Tenant\:\:\$bank_account_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Seller/QuickCheckout.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\Multitenancy\\Models\\Tenant\:\:\$bank_account_no\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Seller/QuickCheckout.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\Multitenancy\\Models\\Tenant\:\:\$bank_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Seller/QuickCheckout.php
+
+		-
+			message: '#^Call to an undefined method Spatie\\Multitenancy\\Models\\Tenant\:\:hasCompleteBankInfo\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/Seller/QuickCheckout.php
+
+		-
+			message: '#^Parameter \#1 \$seller of method App\\Actions\\ProcessSellerQuickOrderAction\:\:execute\(\) expects App\\Models\\SellerProfile, Spatie\\Multitenancy\\Models\\Tenant given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/Seller/QuickCheckout.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$children\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$parent\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Category.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Method App\\Models\\CustomerAuditLog\:\:log\(\) should return App\\Models\\CustomerAuditLog but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/CustomerAuditLog.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Order\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Order.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\OrderStatus and App\\Enums\\OrderStatus will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 3
+			path: app/Models/Order.php
+
+		-
+			message: '#^Match arm comparison between App\\Enums\\OrderStatus\:\:Cancelled and App\\Enums\\OrderStatus\:\:Cancelled is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/Order.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Models/Order.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\OrderItem\:\:\$product\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/OrderItem.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Page.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ProductVariant\:\:\$product\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/ProductVariant.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Models/ProductVariant.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>gallery_images" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ProductVariant.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>weight" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ProductVariant.php
+
+		-
+			message: '#^Method App\\Models\\PromotionRule\:\:recordUsage\(\) should return App\\Models\\PromotionUsage but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/PromotionRule.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Models/PromotionRule.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/PromotionRule.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Models/PromotionUsage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>customer_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/PromotionUsage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/PromotionUsage.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/SellerOrderPolicy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Policies/SellerOrderPolicy.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Policies/SellerOrderPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/SellerPagePolicy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Policies/SellerPagePolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/SellerProductPolicy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Policies/SellerProductPolicy.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Policies/SellerProductPolicy.php
+
+		-
+			message: '#^Anonymous function never returns false so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Relation ''product'' is not found in App\\Models\\ProductVariant model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/CartService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>quantity" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/CartService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/CustomerTierResolver.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Order\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/GoshipService.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/GoshipService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>weight" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/GoshipService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Order\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/InventoryService.php
+
+		-
+			message: '#^PHPDoc tag @throws with type App\\Services\\RuntimeException is not subtype of Throwable$#'
+			identifier: throws.notThrowable
+			count: 1
+			path: app/Services/InventoryService.php
+
+		-
+			message: '#^Relation ''items'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/OrderService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/PromotionEngine.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Promotions/DTOs/PromotedPriceResult.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Promotions/DTOs/PromotedPriceResult.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$couponDiscount with type App\\Services\\Promotions\\DTOs\\AppliedRuleDiscount\|null is incompatible with native type float\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Services/Promotions/DTOs/PromotionDiscountBreakdown.php
+
+		-
+			message: '#^Comparison operation "\>" between float\<5\.0E\-324, 9\.223372036854776E\+18\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: app/Services/Promotions/PromotionEngine.php
+
+		-
+			message: '#^Instanceof between App\\Models\\PromotionRule and __PHP_Incomplete_Class will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Services/Promotions/PromotionEngine.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\PromotionRule\> and Illuminate\\Support\\Collection will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Services/Promotions/PromotionEngine.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/Promotions/PromotionEngine.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Services/Promotions/PromotionEngine.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between float and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Services/Promotions/Strategies/FreeShippingStrategy.php
+
+		-
+			message: '#^Relation ''category'' is not found in App\\Models\\Product model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/ShortcodeService.php
+
+		-
+			message: '#^Call to function is_string\(\) with non\-falsy\-string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/TocService.php

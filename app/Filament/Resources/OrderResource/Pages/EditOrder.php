@@ -6,11 +6,12 @@ use App\Actions\ConfirmOrderPaymentAction;
 use App\Actions\UpdateOrderStatusAction;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\OrderResource;
-use Filament\Actions;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Throwable;
 
 class EditOrder extends EditRecord
 {
@@ -21,11 +22,11 @@ class EditOrder extends EditRecord
         $currentStatus = $this->record->status instanceof OrderStatus ? $this->record->status : OrderStatus::tryFrom($this->record->status);
 
         return [
-            Actions\Action::make('mark_paid')
+            Action::make('mark_paid')
                 ->label('Xác nhận đã thanh toán')
                 ->icon('heroicon-o-banknotes')
                 ->color('success')
-                ->form([
+                ->schema([
                     TextInput::make('transaction_id')
                         ->label('Mã giao dịch ngân hàng')
                         ->required()
@@ -52,7 +53,7 @@ class EditOrder extends EditRecord
                             ->title('Đã xác nhận thanh toán')
                             ->success()
                             ->send();
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         Notification::make()
                             ->title('Không thể xác nhận thanh toán')
                             ->body($e->getMessage())
@@ -61,7 +62,7 @@ class EditOrder extends EditRecord
                     }
                 }),
 
-            Actions\Action::make('confirm_order')
+            Action::make('confirm_order')
                 ->label('Xác nhận đơn')
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
@@ -69,7 +70,7 @@ class EditOrder extends EditRecord
                 ->visible(fn (): bool => $currentStatus === OrderStatus::Pending)
                 ->action(fn () => $this->updateStatus(OrderStatus::Confirmed)),
 
-            Actions\Action::make('process_order')
+            Action::make('process_order')
                 ->label('Đóng gói')
                 ->icon('heroicon-o-cube')
                 ->color('info')
@@ -77,11 +78,11 @@ class EditOrder extends EditRecord
                 ->visible(fn (): bool => $currentStatus === OrderStatus::Confirmed)
                 ->action(fn () => $this->updateStatus(OrderStatus::Processing)),
 
-            Actions\Action::make('ship_order')
+            Action::make('ship_order')
                 ->label('Giao hàng')
                 ->icon('heroicon-o-truck')
                 ->color('warning')
-                ->form([
+                ->schema([
                     TextInput::make('waybill_id')
                         ->label('Mã vận đơn')
                         ->required(),
@@ -96,7 +97,7 @@ class EditOrder extends EditRecord
                     );
                 }),
 
-            Actions\Action::make('deliver_order')
+            Action::make('deliver_order')
                 ->label('Đã giao thành công')
                 ->icon('heroicon-o-check-badge')
                 ->color('success')
@@ -104,11 +105,11 @@ class EditOrder extends EditRecord
                 ->visible(fn (): bool => $currentStatus === OrderStatus::Shipped)
                 ->action(fn () => $this->updateStatus(OrderStatus::Delivered)),
 
-            Actions\Action::make('cancel_order')
+            Action::make('cancel_order')
                 ->label('Huỷ đơn & hoàn kho')
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
-                ->form([
+                ->schema([
                     Textarea::make('cancel_reason')
                         ->label('Lý do huỷ')
                         ->required(),
@@ -128,7 +129,7 @@ class EditOrder extends EditRecord
                 ->title('Chuyển trạng thái thành công')
                 ->success()
                 ->send();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Notification::make()
                 ->title('Không thể thao tác')
                 ->body($e->getMessage())

@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\LandingPageResource\Pages;
 
 use App\Filament\Resources\LandingPageResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListLandingPages extends ListRecords
@@ -13,7 +13,7 @@ class ListLandingPages extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

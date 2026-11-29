@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Events\SellerOrderPlaced;
 use App\Models\Order;
+use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Http;
@@ -49,7 +50,7 @@ class SendSellerTelegramNotification implements NotTenantAware, ShouldQueue
             if (! $response->successful()) {
                 Log::error('Failed to send Telegram notification', ['response' => $response->body()]);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Exception sending Telegram notification: '.$e->getMessage());
         }
     }

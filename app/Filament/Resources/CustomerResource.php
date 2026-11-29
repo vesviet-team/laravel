@@ -2,15 +2,28 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CustomerResource\Pages;
+use App\Filament\Resources\CustomerResource\Pages\ListCustomers;
 use App\Filament\Resources\CustomerResource\RelationManagers\AddressesRelationManager;
 use App\Filament\Resources\CustomerResource\RelationManagers\AuditLogsRelationManager;
 use App\Filament\Resources\CustomerResource\RelationManagers\ReferralsRelationManager;
 use App\Models\Customer;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -19,35 +32,35 @@ class CustomerResource extends Resource
 {
     protected static ?string $model = Customer::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
-    protected static ?string $navigationGroup = 'Orders';
+    protected static string|\UnitEnum|null $navigationGroup = 'Orders';
 
     protected static ?int $navigationSort = 2;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Thông Tin Cơ Bản')->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema->components([
+            Section::make('Thông Tin Cơ Bản')->schema([
+                TextInput::make('name')
                     ->label('Họ và tên')
                     ->required()
                     ->maxLength(255),
 
-                Forms\Components\TextInput::make('email')
+                TextInput::make('email')
                     ->label('Email')
                     ->email()
                     ->maxLength(255),
 
-                Forms\Components\TextInput::make('phone')
+                TextInput::make('phone')
                     ->label('Số điện thoại')
                     ->tel()
                     ->maxLength(255),
 
-                Forms\Components\DatePicker::make('date_of_birth')
+                DatePicker::make('date_of_birth')
                     ->label('Ngày sinh'),
 
-                Forms\Components\Select::make('gender')
+                Select::make('gender')
                     ->label('Giới tính')
                     ->options([
                         'male' => 'Nam',
@@ -56,8 +69,8 @@ class CustomerResource extends Resource
                     ]),
             ])->columns(2),
 
-            Forms\Components\Section::make('Tài Khoản & Bảo Mật')->schema([
-                Forms\Components\Select::make('status')
+            Section::make('Tài Khoản & Bảo Mật')->schema([
+                Select::make('status')
                     ->label('Trạng thái')
                     ->options([
                         'active' => 'Hoạt động',
@@ -67,34 +80,34 @@ class CustomerResource extends Resource
                     ->default('active')
                     ->required(),
 
-                Forms\Components\Toggle::make('two_factor_enabled')
+                Toggle::make('two_factor_enabled')
                     ->label('2FA')
                     ->disabled(),
 
-                Forms\Components\TextInput::make('email_verified_at')
+                TextInput::make('email_verified_at')
                     ->label('Email xác thực lúc')
                     ->disabled()
                     ->placeholder('Chưa xác thực'),
 
-                Forms\Components\TextInput::make('loyalty_points')
+                TextInput::make('loyalty_points')
                     ->label('Điểm thưởng')
                     ->numeric()
                     ->default(0)
                     ->minValue(0),
             ])->columns(2),
 
-            Forms\Components\Section::make('Giới Thiệu')->schema([
-                Forms\Components\TextInput::make('referral_code')
+            Section::make('Giới Thiệu')->schema([
+                TextInput::make('referral_code')
                     ->label('Mã giới thiệu')
                     ->disabled()
                     ->placeholder('Tự động tạo'),
 
-                Forms\Components\TextInput::make('referred_by')
+                TextInput::make('referred_by')
                     ->label('Được giới thiệu bởi (ID)')
                     ->disabled()
                     ->numeric(),
 
-                Forms\Components\TextInput::make('total_spent')
+                TextInput::make('total_spent')
                     ->label('Tổng chi tiêu (VNĐ)')
                     ->disabled()
                     ->numeric()
@@ -107,33 +120,33 @@ class CustomerResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('avatar')
+                ImageColumn::make('avatar')
                     ->label('Avatar')
                     ->circular()
                     ->size(40)
                     ->defaultImageUrl(url('/images/default-avatar.png')),
 
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Họ và tên')
                     ->searchable()
                     ->sortable()
                     ->weight('medium'),
 
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
                     ->copyable()
                     ->copyMessage('Đã sao chép email')
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->label('Điện thoại')
                     ->searchable()
                     ->copyable()
                     ->copyMessage('Đã sao chép SĐT')
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Trạng thái')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -150,7 +163,7 @@ class CustomerResource extends Resource
                     })
                     ->sortable(),
 
-                Tables\Columns\IconColumn::make('two_factor_enabled')
+                IconColumn::make('two_factor_enabled')
                     ->label('2FA')
                     ->boolean()
                     ->trueIcon('heroicon-o-shield-check')
@@ -159,20 +172,20 @@ class CustomerResource extends Resource
                     ->falseColor('danger')
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('loyalty_points')
+                TextColumn::make('loyalty_points')
                     ->label('Điểm thưởng')
                     ->numeric()
                     ->formatStateUsing(fn ($state) => number_format((int) $state).'đ')
                     ->sortable()
                     ->alignRight(),
 
-                Tables\Columns\TextColumn::make('orders_sum_total_amount')
+                TextColumn::make('orders_sum_total_amount')
                     ->label('Tổng chi tiêu')
                     ->formatStateUsing(fn ($state) => $state ? number_format((float) $state, 0, ',', '.').'₫' : '0₫')
                     ->sortable()
                     ->alignRight(),
 
-                Tables\Columns\TextColumn::make('membership_tier')
+                TextColumn::make('membership_tier')
                     ->label('Hạng thành viên')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -182,20 +195,20 @@ class CustomerResource extends Resource
                     })
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('referral_code')
+                TextColumn::make('referral_code')
                     ->label('Mã giới thiệu')
                     ->copyable()
                     ->copyMessage('Đã sao chép mã')
                     ->placeholder('—')
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Ngày tạo')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('last_login_at')
+                TextColumn::make('last_login_at')
                     ->label('Đăng nhập gần nhất')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
@@ -203,7 +216,7 @@ class CustomerResource extends Resource
                     ->placeholder('Chưa đăng nhập'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'active' => 'Hoạt động',
                         'inactive' => 'Không hoạt động',
@@ -211,14 +224,14 @@ class CustomerResource extends Resource
                     ])
                     ->label('Trạng thái'),
 
-                Tables\Filters\SelectFilter::make('two_factor_enabled')
+                SelectFilter::make('two_factor_enabled')
                     ->options([
                         '1' => 'Đã bật 2FA',
                         '0' => 'Chưa bật 2FA',
                     ])
                     ->label('Xác thực 2 yếu tố'),
 
-                Tables\Filters\SelectFilter::make('membership_tier')
+                SelectFilter::make('membership_tier')
                     ->options([
                         'VIP Diamond' => 'VIP Diamond',
                         'Thành Viên Thân Thiết' => 'Thành Viên Thân Thiết',
@@ -226,22 +239,22 @@ class CustomerResource extends Resource
                     ])
                     ->label('Hạng thành viên'),
 
-                Tables\Filters\Filter::make('has_referrals')
+                Filter::make('has_referrals')
                     ->label('Có giới thiệu')
                     ->query(fn ($query) => $query->whereHas('referrals')),
 
-                Tables\Filters\Filter::make('referred')
+                Filter::make('referred')
                     ->label('Được giới thiệu')
                     ->query(fn ($query) => $query->whereNotNull('referred_by')),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\BulkAction::make('enable_2fa')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    BulkAction::make('enable_2fa')
                         ->label('Bật 2FA')
                         ->icon('heroicon-o-shield-check')
                         ->color('success')
@@ -249,7 +262,7 @@ class CustomerResource extends Resource
                         ->action(fn (Collection $records) => $records->each(fn ($record) => $record->update(['two_factor_enabled' => true])))
                         ->deselectRecordsAfterCompletion(),
 
-                    Tables\Actions\BulkAction::make('disable_2fa')
+                    BulkAction::make('disable_2fa')
                         ->label('Tắt 2FA')
                         ->icon('heroicon-o-shield-exclamation')
                         ->color('warning')
@@ -257,7 +270,7 @@ class CustomerResource extends Resource
                         ->action(fn (Collection $records) => $records->each(fn ($record) => $record->update(['two_factor_enabled' => false, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])))
                         ->deselectRecordsAfterCompletion(),
 
-                    Tables\Actions\BulkAction::make('force_logout')
+                    BulkAction::make('force_logout')
                         ->label('Đăng xuất tất cả thiết bị')
                         ->icon('heroicon-o-arrow-right-on-rectangle')
                         ->color('danger')
@@ -268,7 +281,7 @@ class CustomerResource extends Resource
                         }))
                         ->deselectRecordsAfterCompletion(),
 
-                    Tables\Actions\BulkAction::make('reset_loyalty_points')
+                    BulkAction::make('reset_loyalty_points')
                         ->label('Đặt lại điểm thưởng')
                         ->icon('heroicon-o-arrow-path')
                         ->color('gray')
@@ -299,7 +312,7 @@ class CustomerResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListCustomers::route('/'),
+            'index' => ListCustomers::route('/'),
         ];
     }
 }

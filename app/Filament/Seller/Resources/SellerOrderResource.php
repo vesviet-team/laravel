@@ -3,12 +3,20 @@
 namespace App\Filament\Seller\Resources;
 
 use App\Enums\OrderStatus;
-use App\Filament\Seller\Resources\SellerOrderResource\Pages;
+use App\Filament\Seller\Resources\SellerOrderResource\Pages\EditSellerOrder;
+use App\Filament\Seller\Resources\SellerOrderResource\Pages\ListSellerOrders;
+use App\Filament\Seller\Resources\SellerOrderResource\Pages\ViewSellerOrder;
 use App\Models\Order;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 /**
@@ -34,35 +42,35 @@ class SellerOrderResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Đơn hàng';
 
-    protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
 
-    protected static ?string $navigationGroup = 'Bán hàng';
+    protected static string|\UnitEnum|null $navigationGroup = 'Bán hàng';
 
     protected static ?int $navigationSort = 2;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Thông tin đơn hàng')
+        return $schema
+            ->components([
+                Section::make('Thông tin đơn hàng')
                     ->schema([
-                        Forms\Components\TextInput::make('order_number')
+                        TextInput::make('order_number')
                             ->label('Mã đơn hàng')
                             ->disabled(),
-                        Forms\Components\TextInput::make('customer_name')
+                        TextInput::make('customer_name')
                             ->label('Tên khách hàng')
                             ->disabled(),
-                        Forms\Components\TextInput::make('phone')
+                        TextInput::make('phone')
                             ->label('Số điện thoại')
                             ->disabled(),
-                        Forms\Components\Textarea::make('address')
+                        Textarea::make('address')
                             ->label('Địa chỉ')
                             ->disabled(),
                     ])->columns(2),
 
-                Forms\Components\Section::make('Trạng thái & Xử lý')
+                Section::make('Trạng thái & Xử lý')
                     ->schema([
-                        Forms\Components\Select::make('status')
+                        Select::make('status')
                             ->label('Trạng thái')
                             ->options(function (?Order $record) {
                                 if (! $record || ! $record->status instanceof OrderStatus) {
@@ -85,7 +93,7 @@ class SellerOrderResource extends Resource
                             })
                             ->required()
                             ->helperText('Chỉ có thể chuyển sang trạng thái hợp lệ theo quy trình.'),
-                        Forms\Components\Textarea::make('notes')
+                        Textarea::make('notes')
                             ->label('Ghi chú nội bộ')
                             ->helperText('Ghi chú này chỉ hiển thị với seller')
                             ->nullable(),
@@ -107,45 +115,45 @@ class SellerOrderResource extends Resource
 
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('order_number')
+                TextColumn::make('order_number')
                     ->label('Mã đơn hàng')
                     ->searchable()
                     ->sortable()
                     ->copyable(),
-                Tables\Columns\TextColumn::make('customer_name')
+                TextColumn::make('customer_name')
                     ->label('Khách hàng')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->label('Số điện thoại'),
-                Tables\Columns\TextColumn::make('total_amount')
+                TextColumn::make('total_amount')
                     ->label('Tổng tiền')
                     ->money('VND')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Trạng thái')
                     ->badge()
                     ->color($statusColorFn)
                     ->formatStateUsing($statusLabelFn),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Ngày đặt')
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->label('Trạng thái')
                     ->options($statusFilterOptions),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
             // DeleteBulkAction intentionally removed:
             // - SellerOrderPolicy::deleteAny() returns false
             // - Orders are financial records and must not be destroyed by sellers
             // See SF-01 in implementation plan.
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public static function getRelations(): array
@@ -156,9 +164,9 @@ class SellerOrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListSellerOrders::route('/'),
-            'view' => Pages\ViewSellerOrder::route('/{record}'),
-            'edit' => Pages\EditSellerOrder::route('/{record}/edit'),
+            'index' => ListSellerOrders::route('/'),
+            'view' => ViewSellerOrder::route('/{record}'),
+            'edit' => EditSellerOrder::route('/{record}/edit'),
         ];
     }
 }

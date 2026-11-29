@@ -3,26 +3,30 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Order;
+use Exception;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Carbon;
 
 class RevenueChart extends ChartWidget
 {
-    protected static ?string $heading = 'Doanh thu';
+    protected ?string $heading = 'Doanh thu';
 
     protected static ?int $sort = 1;
 
     protected int|string|array $columnSpan = 'full';
 
-    /** @var array<string, string> */
-    protected $filters = [
-        'today' => 'Hôm nay',
-        '7days' => '7 ngày',
-        '30days' => '30 ngày',
-        '3months' => '3 tháng',
-    ];
-
     public ?string $filter = '30days';
+
+    /** @return array<string, string>|null */
+    protected function getFilters(): ?array
+    {
+        return [
+            'today' => 'Hôm nay',
+            '7days' => '7 ngày',
+            '30days' => '30 ngày',
+            '3months' => '3 tháng',
+        ];
+    }
 
     protected function getData(): array
     {
@@ -47,7 +51,7 @@ class RevenueChart extends ChartWidget
             try {
                 $dt = Carbon::createFromFormat($groupFormat, $period);
                 $labels[] = $dt->format($labelFormat);
-            } catch (\Exception) {
+            } catch (Exception) {
                 $labels[] = $period;
             }
 

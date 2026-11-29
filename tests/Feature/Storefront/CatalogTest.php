@@ -39,7 +39,7 @@ beforeEach(function () {
         'is_featured' => true,
         'is_visible' => true,
         'is_purchasable' => true,
-        'published_at' => now(),
+        'published_at' => now()->subMinute(),
     ]);
 
     $this->product2 = Product::create([
@@ -54,7 +54,7 @@ beforeEach(function () {
         'is_featured' => false,
         'is_visible' => true,
         'is_purchasable' => true,
-        'published_at' => now(),
+        'published_at' => now()->subMinute(),
     ]);
 
     $this->product3 = Product::create([

@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CancelExpiredUnpaidOrdersCommand extends Command
 {
@@ -64,7 +65,7 @@ class CancelExpiredUnpaidOrdersCommand extends Command
                 ]);
 
                 $cancelled++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('Failed to auto-cancel expired unpaid order', [
                     'order_id' => $order->id,
                     'order_number' => $order->order_number,

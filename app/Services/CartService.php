@@ -11,6 +11,7 @@ use App\Services\Promotions\PromotionEngine;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use Throwable;
 
 class CartService
 {
@@ -105,7 +106,7 @@ class CartService
                 'customer_id' => $customer->id,
                 'items' => count($rows),
             ]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // D-03 fix: merge failure must NOT block login.
             // Guest cart remains in session and will be available this session.
             Log::warning('CartService: mergeGuestCartToDB failed — session cart preserved.', [
@@ -149,7 +150,7 @@ class CartService
         if (Auth::guard('customer')->check()) {
             try {
                 CustomerCartItem::where('customer_id', Auth::guard('customer')->id())->delete();
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::warning('CartService: DB clear failed after checkout.', [
                     'customer_id' => Auth::guard('customer')->id(),
                     'error' => $e->getMessage(),
@@ -405,7 +406,7 @@ class CartService
             Session::put($this->sessionKey, $cart); // warm session cache
 
             return $cart;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // D-05 fix: DB failure on session miss must not crash the page.
             // Return empty cart — guest-like degraded mode until DB recovers.
             Log::warning('CartService: getCartFromDB failed — returning empty cart.', [
@@ -462,7 +463,7 @@ class CartService
                 ))
                 ->each->delete();
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // DB sync must NOT block the user — session cart remains valid.
             Log::warning('CartService: DB sync failed, session cart preserved.', [
                 'customer_id' => Auth::guard('customer')->id(),

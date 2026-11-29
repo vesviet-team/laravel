@@ -13,6 +13,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 class ProcessAbandonedCartsCommand extends Command
 {
@@ -147,7 +148,7 @@ class ProcessAbandonedCartsCommand extends Command
                                 'subtotal' => $subtotal,
                             ]
                         );
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         Log::warning('ProcessAbandonedCartsCommand: snapshot failed for customer.', [
                             'customer_id' => $customer->id,
                             'error' => $e->getMessage(),

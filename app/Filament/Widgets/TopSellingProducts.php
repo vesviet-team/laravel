@@ -3,7 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\OrderItem;
-use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 use Illuminate\Support\Facades\DB;
@@ -33,16 +33,16 @@ class TopSellingProducts extends BaseWidget
                     ->limit(10)
             )
             ->columns([
-                Tables\Columns\TextColumn::make('product_name')
+                TextColumn::make('product_name')
                     ->label('Sản phẩm')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('total_sold')
+                TextColumn::make('total_sold')
                     ->label('Đã bán')
                     ->numeric()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('total_revenue')
+                TextColumn::make('total_revenue')
                     ->label('Doanh thu')
                     ->formatStateUsing(fn ($state) => number_format($state, 0, ',', '.').'₫')
                     ->sortable(),

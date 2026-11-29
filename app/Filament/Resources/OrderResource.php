@@ -4,58 +4,71 @@ namespace App\Filament\Resources;
 
 use App\Actions\CancelOrderAction;
 use App\Enums\OrderStatus;
-use App\Filament\Resources\OrderResource\Pages;
+use App\Filament\Resources\OrderResource\Pages\EditOrder;
+use App\Filament\Resources\OrderResource\Pages\ListOrders;
+use App\Filament\Resources\OrderResource\RelationManagers\OrderHistoriesRelationManager;
 use App\Models\Order;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Throwable;
 
 class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
 
-    protected static ?string $navigationGroup = 'Orders';
+    protected static string|\UnitEnum|null $navigationGroup = 'Orders';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Order Information')->schema([
-                        Forms\Components\TextInput::make('order_number')->disabled(),
-                        Forms\Components\Placeholder::make('status_label')
+        return $schema
+            ->components([
+                Group::make()->schema([
+                    Section::make('Order Information')->schema([
+                        TextInput::make('order_number')->disabled(),
+                        Placeholder::make('status_label')
                             ->label('Status')
                             ->content(fn (?Order $record) => $record?->status instanceof OrderStatus ? $record->status->label() : ($record?->status ? OrderStatus::tryFrom($record->status)?->label() : 'N/A')),
-                        Forms\Components\Select::make('payment_method')
+                        Select::make('payment_method')
                             ->options([
                                 'cod' => 'Cash on Delivery',
                                 'banking' => 'Chuyển khoản ngân hàng (VietQR)',
                                 'vietqr' => 'VietQR',
                             ])
                             ->disabled(),
-                        Forms\Components\TextInput::make('payment_status')->disabled(),
-                        Forms\Components\TextInput::make('payment_transaction_id')->disabled(),
-                        Forms\Components\DateTimePicker::make('paid_at')->disabled(),
-                        Forms\Components\DateTimePicker::make('payment_expires_at')->disabled(),
-                        Forms\Components\TextInput::make('utm_source')->disabled(),
+                        TextInput::make('payment_status')->disabled(),
+                        TextInput::make('payment_transaction_id')->disabled(),
+                        DateTimePicker::make('paid_at')->disabled(),
+                        DateTimePicker::make('payment_expires_at')->disabled(),
+                        TextInput::make('utm_source')->disabled(),
                     ])->columns(2),
 
-                    Forms\Components\Section::make('Order Items')->schema([
-                        Forms\Components\Repeater::make('items')
+                    Section::make('Order Items')->schema([
+                        Repeater::make('items')
                             ->relationship('items')
                             ->schema([
-                                Forms\Components\TextInput::make('product_name')->disabled(),
-                                Forms\Components\TextInput::make('variant_name')->disabled(),
-                                Forms\Components\TextInput::make('sku')->disabled(),
-                                Forms\Components\TextInput::make('price_at_purchase')->numeric()->disabled(),
-                                Forms\Components\TextInput::make('quantity')->numeric()->disabled(),
+                                TextInput::make('product_name')->disabled(),
+                                TextInput::make('variant_name')->disabled(),
+                                TextInput::make('sku')->disabled(),
+                                TextInput::make('price_at_purchase')->numeric()->disabled(),
+                                TextInput::make('quantity')->numeric()->disabled(),
                             ])
                             ->columns(5)
                             ->disableItemCreation()
@@ -64,23 +77,23 @@ class OrderResource extends Resource
                     ]),
                 ])->columnSpan(['lg' => 2]),
 
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Customer Details')->schema([
-                        Forms\Components\TextInput::make('customer_name')->disabled(),
-                        Forms\Components\TextInput::make('phone')->disabled(),
-                        Forms\Components\TextInput::make('email')->email()->disabled(),
-                        Forms\Components\TextInput::make('address')->disabled(),
-                        Forms\Components\TextInput::make('city')->disabled(),
-                        Forms\Components\TextInput::make('district')->disabled(),
-                        Forms\Components\TextInput::make('ward')->disabled(),
-                        Forms\Components\Textarea::make('notes')->disabled(),
+                Group::make()->schema([
+                    Section::make('Customer Details')->schema([
+                        TextInput::make('customer_name')->disabled(),
+                        TextInput::make('phone')->disabled(),
+                        TextInput::make('email')->email()->disabled(),
+                        TextInput::make('address')->disabled(),
+                        TextInput::make('city')->disabled(),
+                        TextInput::make('district')->disabled(),
+                        TextInput::make('ward')->disabled(),
+                        Textarea::make('notes')->disabled(),
                     ]),
 
-                    Forms\Components\Section::make('Financials')->schema([
-                        Forms\Components\TextInput::make('subtotal')->numeric()->disabled()->suffix('₫'),
-                        Forms\Components\TextInput::make('discount_amount')->numeric()->disabled()->suffix('₫'),
-                        Forms\Components\TextInput::make('shipping_fee')->numeric()->disabled()->suffix('₫'),
-                        Forms\Components\TextInput::make('total_amount')->numeric()->disabled()->suffix('₫'),
+                    Section::make('Financials')->schema([
+                        TextInput::make('subtotal')->numeric()->disabled()->suffix('₫'),
+                        TextInput::make('discount_amount')->numeric()->disabled()->suffix('₫'),
+                        TextInput::make('shipping_fee')->numeric()->disabled()->suffix('₫'),
+                        TextInput::make('total_amount')->numeric()->disabled()->suffix('₫'),
                     ]),
                 ])->columnSpan(['lg' => 1]),
             ])
@@ -91,17 +104,17 @@ class OrderResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('order_number')->searchable(),
-                Tables\Columns\TextColumn::make('customer_name')->searchable(),
-                Tables\Columns\TextColumn::make('phone')->searchable(),
-                Tables\Columns\TextColumn::make('total_amount')
+                TextColumn::make('order_number')->searchable(),
+                TextColumn::make('customer_name')->searchable(),
+                TextColumn::make('phone')->searchable(),
+                TextColumn::make('total_amount')
                     ->formatStateUsing(fn ($state) => number_format((int) $state, 0, ',', '.').'₫')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label())
                     ->color(fn (OrderStatus $state): string => $state->color()),
-                Tables\Columns\TextColumn::make('payment_status')
+                TextColumn::make('payment_status')
                     ->label('Thanh toán')
                     ->badge()
                     ->formatStateUsing(fn (?string $state, Order $record): string => $record->payment_status_label)
@@ -111,12 +124,12 @@ class OrderResource extends Resource
                         'refunded' => 'info',
                         default => 'warning',
                     }),
-                Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options(OrderStatus::class),
-                Tables\Filters\SelectFilter::make('payment_status')
+                SelectFilter::make('payment_status')
                     ->label('Trạng thái thanh toán')
                     ->options([
                         'unpaid' => 'Chưa thanh toán',
@@ -126,8 +139,8 @@ class OrderResource extends Resource
                         'refunded' => 'Đã hoàn tiền',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\Action::make('cancel_order')
+            ->recordActions([
+                Action::make('cancel_order')
                     ->label('Huỷ đơn & hoàn kho')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
@@ -144,7 +157,7 @@ class OrderResource extends Resource
                                 ->body('Đơn hàng đã được huỷ và tồn kho đã được hoàn lại.')
                                 ->success()
                                 ->send();
-                        } catch (\Throwable $e) {
+                        } catch (Throwable $e) {
                             Notification::make()
                                 ->title('Không thể huỷ đơn hàng')
                                 ->body($e->getMessage())
@@ -152,9 +165,9 @@ class OrderResource extends Resource
                                 ->send();
                         }
                     }),
-                Tables\Actions\EditAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Direct bulk deleting is disabled to preserve financial data integrity
             ])
             ->defaultSort('created_at', 'desc');
@@ -163,15 +176,15 @@ class OrderResource extends Resource
     public static function getRelations(): array
     {
         return [
-            OrderResource\RelationManagers\OrderHistoriesRelationManager::class,
+            OrderHistoriesRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListOrders::route('/'),
-            'edit' => Pages\EditOrder::route('/{record}/edit'),
+            'index' => ListOrders::route('/'),
+            'edit' => EditOrder::route('/{record}/edit'),
         ];
     }
 }

@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\OrderResource\RelationManagers;
 
 use App\Enums\OrderStatus;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class OrderHistoriesRelationManager extends RelationManager
@@ -14,12 +14,12 @@ class OrderHistoriesRelationManager extends RelationManager
 
     protected static ?string $title = 'Lịch sử thay đổi trạng thái';
 
-    protected static ?string $icon = 'heroicon-o-clock';
+    protected static string|\BackedEnum|null $icon = 'heroicon-o-clock';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 // Not editable
             ]);
     }
@@ -29,24 +29,24 @@ class OrderHistoriesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('new_status')
             ->columns([
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Thời gian')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('old_status')
+                TextColumn::make('old_status')
                     ->label('Trạng thái cũ')
                     ->badge()
                     ->formatStateUsing(fn (?OrderStatus $state): string => $state ? $state->label() : 'N/A')
                     ->color(fn (?OrderStatus $state): ?string => $state?->color()),
-                Tables\Columns\TextColumn::make('new_status')
+                TextColumn::make('new_status')
                     ->label('Trạng thái mới')
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label())
                     ->color(fn (OrderStatus $state): string => $state->color()),
-                Tables\Columns\TextColumn::make('user.name')
+                TextColumn::make('user.name')
                     ->label('Người thực hiện')
                     ->default('Hệ thống'),
-                Tables\Columns\TextColumn::make('note')
+                TextColumn::make('note')
                     ->label('Ghi chú')
                     ->wrap(),
             ])
@@ -56,10 +56,10 @@ class OrderHistoriesRelationManager extends RelationManager
             ->headerActions([
                 // Read-only
             ])
-            ->actions([
+            ->recordActions([
                 // Read-only
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Read-only
             ])
             ->defaultSort('created_at', 'desc');

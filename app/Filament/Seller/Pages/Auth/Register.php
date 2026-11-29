@@ -6,10 +6,10 @@ use App\Actions\RegisterSellerAction;
 use App\Exceptions\SellerActionException;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Wizard;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
-use Filament\Pages\Auth\Register as BaseRegister;
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
+use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
@@ -33,14 +33,14 @@ use Throwable;
  *         This is the minimum-footprint exception to ADR-S2.
  * ADR-S3 Trust Zone: Restricted — any changes require human review.
  */
-class Register extends BaseRegister
+class Register extends \Filament\Auth\Pages\Register
 {
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Wizard::make([
-                    Wizard\Step::make('Tài khoản')
+                    Step::make('Tài khoản')
                         ->description('Thông tin đăng nhập')
                         ->schema([
                             $this->getNameFormComponent(),
@@ -48,7 +48,7 @@ class Register extends BaseRegister
                             $this->getPasswordFormComponent(),
                             $this->getPasswordConfirmationFormComponent(),
                         ]),
-                    Wizard\Step::make('Cửa hàng')
+                    Step::make('Cửa hàng')
                         ->description('Thiết lập gian hàng')
                         ->schema([
                             TextInput::make('shop_name')

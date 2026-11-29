@@ -2,12 +2,38 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ProductResource\Pages;
+use App\Filament\Resources\ProductResource\Pages\CreateProduct;
+use App\Filament\Resources\ProductResource\Pages\EditProduct;
+use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Models\Product;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -15,34 +41,34 @@ class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-cube';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
-    protected static ?string $navigationGroup = 'Shop';
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Product Information')->schema([
-                        Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                Group::make()->schema([
+                    Section::make('Product Information')->schema([
+                        TextInput::make('name')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
-                        Forms\Components\TextInput::make('slug')
+                            ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
+                        TextInput::make('slug')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
-                        Forms\Components\TextInput::make('sku')
+                        TextInput::make('sku')
                             ->label('SKU')
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
-                        Forms\Components\MarkdownEditor::make('description')
+                        MarkdownEditor::make('description')
                             ->columnSpanFull()
                             ->toolbarButtons([
                                 'bold',
@@ -56,26 +82,26 @@ class ProductResource extends Resource
                             ]),
                     ])->columns(2),
 
-                    Forms\Components\Section::make('Pricing & Inventory')->schema([
-                        Forms\Components\TextInput::make('price')
+                    Section::make('Pricing & Inventory')->schema([
+                        TextInput::make('price')
                             ->numeric()
                             ->required()
                             ->prefix('₫')
                             ->minValue(0)
                             ->step(100),
-                        Forms\Components\TextInput::make('compare_at_price')
+                        TextInput::make('compare_at_price')
                             ->label('Giá gốc (để hiển thị giảm giá)')
                             ->numeric()
                             ->prefix('₫')
                             ->minValue(0)
                             ->step(100)
                             ->helperText('Điền giá gốc nếu sản phẩm đang giảm giá.'),
-                        Forms\Components\TextInput::make('stock')
+                        TextInput::make('stock')
                             ->numeric()
                             ->required()
                             ->default(0)
                             ->minValue(0),
-                        Forms\Components\TextInput::make('low_stock_threshold')
+                        TextInput::make('low_stock_threshold')
                             ->label('Ngưỡng cảnh báo hết hàng')
                             ->numeric()
                             ->default(5)
@@ -83,32 +109,32 @@ class ProductResource extends Resource
                             ->helperText('Hệ thống sẽ cảnh báo khi tồn kho dưới ngưỡng này.'),
                     ])->columns(4),
 
-                    Forms\Components\Section::make('Physical Attributes (for Shipping)')->schema([
-                        Forms\Components\TextInput::make('weight')
+                    Section::make('Physical Attributes (for Shipping)')->schema([
+                        TextInput::make('weight')
                             ->label('Trọng lượng (gram)')
                             ->numeric()
                             ->default(0)
                             ->minValue(0)
                             ->helperText('Dùng cho tính phí ship. 0 = tự động dùng 1000g.'),
-                        Forms\Components\TextInput::make('length')
+                        TextInput::make('length')
                             ->label('Dài (cm)')
                             ->numeric()
                             ->default(0)
                             ->minValue(0),
-                        Forms\Components\TextInput::make('width')
+                        TextInput::make('width')
                             ->label('Rộng (cm)')
                             ->numeric()
                             ->default(0)
                             ->minValue(0),
-                        Forms\Components\TextInput::make('height')
+                        TextInput::make('height')
                             ->label('Cao (cm)')
                             ->numeric()
                             ->default(0)
                             ->minValue(0),
                     ])->columns(4),
 
-                    Forms\Components\Section::make('Hình Ảnh Sản Phẩm (Thumbnail & Gallery)')->schema([
-                        Forms\Components\FileUpload::make('image_path')
+                    Section::make('Hình Ảnh Sản Phẩm (Thumbnail & Gallery)')->schema([
+                        FileUpload::make('image_path')
                             ->label('Ảnh đại diện (Thumbnail / Main Image)')
                             ->image()
                             ->disk('public')
@@ -122,7 +148,7 @@ class ProductResource extends Resource
                             ->columnSpanFull()
                             ->helperText('Ảnh đại diện chính của sản phẩm.'),
 
-                        Forms\Components\FileUpload::make('attributes_json.gallery')
+                        FileUpload::make('attributes_json.gallery')
                             ->label('Bộ sưu tập ảnh (Gallery Images)')
                             ->multiple()
                             ->reorderable()
@@ -140,26 +166,26 @@ class ProductResource extends Resource
                             ->helperText('Tải lên nhiều góc ảnh để hiển thị dải thumbnail trên trang chi tiết sản phẩm.'),
                     ]),
 
-                    Forms\Components\Section::make('Product Variants')->schema([
-                        Forms\Components\Repeater::make('variants')
+                    Section::make('Product Variants')->schema([
+                        Repeater::make('variants')
                             ->relationship('variants')
                             ->schema([
-                                Forms\Components\TextInput::make('name')->required(),
-                                Forms\Components\TextInput::make('sku')->label('SKU')->unique(ignoreRecord: true),
-                                Forms\Components\TextInput::make('barcode')->label('Barcode (EAN/UPC)')->maxLength(50),
-                                Forms\Components\TextInput::make('price')->numeric()->required()->prefix('₫')->minValue(0),
-                                Forms\Components\TextInput::make('compare_at_price')->label('Giá gốc')->numeric()->prefix('₫')->minValue(0),
-                                Forms\Components\TextInput::make('stock')->numeric()->required()->default(0)->minValue(0),
-                                Forms\Components\TextInput::make('low_stock_threshold')->label('Ngưỡng cảnh báo')->numeric()->default(5)->minValue(1),
-                                Forms\Components\TextInput::make('position')->label('Thứ tự hiển thị')->numeric()->default(0)->minValue(0),
-                                Forms\Components\Toggle::make('is_active')->label('Hoạt động')->default(true),
-                                Forms\Components\Toggle::make('is_purchasable')->label('Có thể mua')->default(true),
-                                Forms\Components\KeyValue::make('option_values')
+                                TextInput::make('name')->required(),
+                                TextInput::make('sku')->label('SKU')->unique(ignoreRecord: true),
+                                TextInput::make('barcode')->label('Barcode (EAN/UPC)')->maxLength(50),
+                                TextInput::make('price')->numeric()->required()->prefix('₫')->minValue(0),
+                                TextInput::make('compare_at_price')->label('Giá gốc')->numeric()->prefix('₫')->minValue(0),
+                                TextInput::make('stock')->numeric()->required()->default(0)->minValue(0),
+                                TextInput::make('low_stock_threshold')->label('Ngưỡng cảnh báo')->numeric()->default(5)->minValue(1),
+                                TextInput::make('position')->label('Thứ tự hiển thị')->numeric()->default(0)->minValue(0),
+                                Toggle::make('is_active')->label('Hoạt động')->default(true),
+                                Toggle::make('is_purchasable')->label('Có thể mua')->default(true),
+                                KeyValue::make('option_values')
                                     ->label('Option Values (e.g., Color: Red, Size: M)')
                                     ->keyLabel('Attribute')
                                     ->valueLabel('Value')
                                     ->addActionLabel('Thêm thuộc tính'),
-                                Forms\Components\KeyValue::make('attributes_json')
+                                KeyValue::make('attributes_json')
                                     ->label('Additional Attributes')
                                     ->formatStateUsing(function ($state) {
                                         if (! is_array($state)) {
@@ -191,13 +217,13 @@ class ProductResource extends Resource
                             ->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
                     ]),
 
-                    Forms\Components\Section::make('Tags & Attributes')->schema([
-                        Forms\Components\TagsInput::make('tags')
+                    Section::make('Tags & Attributes')->schema([
+                        TagsInput::make('tags')
                             ->label('Tags (Color, Material, Style, etc.)')
                             ->placeholder('Nhấn Enter để thêm tag')
                             ->columnSpanFull()
                             ->helperText('Các tag dùng cho bộ lọc mặt (faceted navigation) trên catalog.'),
-                        Forms\Components\KeyValue::make('attributes_json')
+                        KeyValue::make('attributes_json')
                             ->label('Thuộc tính kỹ thuật (JSON)')
                             ->keyLabel('Tên thuộc tính')
                             ->valueLabel('Giá trị')
@@ -207,9 +233,9 @@ class ProductResource extends Resource
                     ]),
                 ])->columnSpan(['lg' => 2]),
 
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Status & Category')->schema([
-                        Forms\Components\Select::make('status')
+                Group::make()->schema([
+                    Section::make('Status & Category')->schema([
+                        Select::make('status')
                             ->options([
                                 'published' => 'Published (Đã xuất bản)',
                                 'draft' => 'Draft (Bản nháp)',
@@ -217,51 +243,51 @@ class ProductResource extends Resource
                             ])
                             ->required()
                             ->default('published'),
-                        Forms\Components\Toggle::make('is_featured')
+                        Toggle::make('is_featured')
                             ->label('Sản phẩm nổi bật')
                             ->helperText('Hiển thị trên trang chủ')
                             ->default(false),
-                        Forms\Components\Toggle::make('is_visible')
+                        Toggle::make('is_visible')
                             ->label('Hiển thị trong catalog')
                             ->default(true)
                             ->helperText('Tắt để ẩn khỏi catalog nhưng vẫn truy cập được qua link trực tiếp.'),
-                        Forms\Components\Toggle::make('is_purchasable')
+                        Toggle::make('is_purchasable')
                             ->label('Cho phép mua')
                             ->default(true)
                             ->helperText('Tắt để hiển thị nhưng không cho thêm vào giỏ hàng.'),
-                        Forms\Components\Select::make('category_id')
+                        Select::make('category_id')
                             ->relationship('category', 'name')
                             ->searchable()
                             ->preload()
                             ->createOptionForm([
-                                Forms\Components\TextInput::make('name')->required(),
-                                Forms\Components\TextInput::make('slug')->required()->unique(),
-                                Forms\Components\Select::make('parent_id')
+                                TextInput::make('name')->required(),
+                                TextInput::make('slug')->required()->unique(),
+                                Select::make('parent_id')
                                     ->relationship('parent', 'name')
                                     ->searchable()
                                     ->preload(),
                             ]),
                     ]),
 
-                    Forms\Components\Section::make('Publishing')->schema([
-                        Forms\Components\DateTimePicker::make('published_at')
+                    Section::make('Publishing')->schema([
+                        DateTimePicker::make('published_at')
                             ->label('Ngày xuất bản')
                             ->displayFormat('d/m/Y H:i')
                             ->native(false)
                             ->helperText('Để trống = tự động đặt khi chuyển sang Published.'),
                     ]),
 
-                    Forms\Components\Section::make('SEO & Meta')->schema([
-                        Forms\Components\TextInput::make('meta_title')
+                    Section::make('SEO & Meta')->schema([
+                        TextInput::make('meta_title')
                             ->label('Meta Title')
                             ->maxLength(255)
                             ->helperText('Để trống sẽ dùng tên sản phẩm.'),
-                        Forms\Components\Textarea::make('meta_description')
+                        Textarea::make('meta_description')
                             ->label('Meta Description')
                             ->rows(3)
                             ->maxLength(160)
                             ->helperText('Để trống sẽ dùng mô tả sản phẩm. Tối đa 160 ký tự.'),
-                        Forms\Components\TextInput::make('meta_keywords')
+                        TextInput::make('meta_keywords')
                             ->label('Meta Keywords')
                             ->maxLength(255)
                             ->helperText('Từ khóa cách nhau bằng dấu phẩy.'),
@@ -275,44 +301,44 @@ class ProductResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('image_path')
+                ImageColumn::make('image_path')
                     ->label('Ảnh')
                     ->circular()
                     ->size(50),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Tên sản phẩm')
                     ->searchable()
                     ->weight('medium')
                     ->limit(50)
-                    ->tooltip(function (Tables\Columns\TextColumn $column): ?string {
+                    ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
 
                         return strlen($state) > 50 ? $state : null;
                     }),
-                Tables\Columns\TextColumn::make('sku')
+                TextColumn::make('sku')
                     ->label('SKU')
                     ->searchable()
                     ->placeholder('—')
                     ->copyable()
                     ->copyMessage('Đã copy SKU'),
-                Tables\Columns\TextColumn::make('price')
+                TextColumn::make('price')
                     ->label('Giá bán')
                     ->formatStateUsing(fn ($state) => number_format((float) $state, 0, ',', '.').'₫')
                     ->sortable()
                     ->alignEnd(),
-                Tables\Columns\TextColumn::make('compare_at_price')
+                TextColumn::make('compare_at_price')
                     ->label('Giá gốc')
                     ->formatStateUsing(fn ($state) => $state ? number_format((float) $state, 0, ',', '.').'₫' : '—')
                     ->sortable()
                     ->alignEnd()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('stock')
+                TextColumn::make('stock')
                     ->label('Tồn kho')
                     ->numeric()
                     ->sortable()
                     ->color(fn ($state) => $state <= 0 ? 'danger' : ($state <= 5 ? 'warning' : 'success'))
                     ->badge(),
-                Tables\Columns\IconColumn::make('is_featured')
+                IconColumn::make('is_featured')
                     ->label('Nổi bật')
                     ->boolean()
                     ->trueIcon('heroicon-o-star')
@@ -320,24 +346,24 @@ class ProductResource extends Resource
                     ->trueColor('warning')
                     ->falseColor('gray')
                     ->sortable(),
-                Tables\Columns\IconColumn::make('is_visible')
+                IconColumn::make('is_visible')
                     ->label('Hiển thị')
                     ->boolean()
                     ->trueIcon('heroicon-o-eye')
                     ->falseIcon('heroicon-o-eye-slash')
                     ->sortable(),
-                Tables\Columns\IconColumn::make('is_purchasable')
+                IconColumn::make('is_purchasable')
                     ->label('Mua được')
                     ->boolean()
                     ->trueIcon('heroicon-o-shopping-cart')
                     ->falseIcon('heroicon-o-shopping-cart')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('category.name')
+                TextColumn::make('category.name')
                     ->label('Danh mục')
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Trạng thái')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -347,101 +373,101 @@ class ProductResource extends Resource
                         default => 'gray',
                     })
                     ->sortable(),
-                Tables\Columns\TextColumn::make('published_at')
+                TextColumn::make('published_at')
                     ->label('Ngày xuất bản')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Ngày tạo')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'draft' => 'Draft',
                         'published' => 'Published',
                         'archived' => 'Archived',
                     ]),
-                Tables\Filters\SelectFilter::make('category')
+                SelectFilter::make('category')
                     ->relationship('category', 'name')
                     ->searchable()
                     ->preload(),
-                Tables\Filters\TernaryFilter::make('is_featured')
+                TernaryFilter::make('is_featured')
                     ->label('Sản phẩm nổi bật')
                     ->placeholder('Tất cả')
                     ->trueLabel('Có')
                     ->falseLabel('Không'),
-                Tables\Filters\TernaryFilter::make('is_visible')
+                TernaryFilter::make('is_visible')
                     ->label('Hiển thị trong catalog')
                     ->placeholder('Tất cả')
                     ->trueLabel('Có')
                     ->falseLabel('Không'),
-                Tables\Filters\Filter::make('low_stock')
+                Filter::make('low_stock')
                     ->label('Sắp hết hàng')
                     ->query(fn ($query) => $query->whereRaw('stock > 0 AND stock <= low_stock_threshold')),
-                Tables\Filters\Filter::make('out_of_stock')
+                Filter::make('out_of_stock')
                     ->label('Hết hàng')
                     ->query(fn ($query) => $query->where('stock', '<=', 0)),
-                Tables\Filters\Filter::make('on_sale')
+                Filter::make('on_sale')
                     ->label('Đang giảm giá')
                     ->query(fn ($query) => $query->whereNotNull('compare_at_price')->whereRaw('compare_at_price > price')),
-                Tables\Filters\Filter::make('new_arrivals')
+                Filter::make('new_arrivals')
                     ->label('Sản phẩm mới (30 ngày)')
                     ->query(fn ($query) => $query->where('published_at', '>=', now()->subDays(30))),
             ])
-            ->actions([
-                Tables\Actions\ActionGroup::make([
-                    Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make()
                         ->url(fn (Product $record): string => route('products.show', $record->slug))
                         ->openUrlInNewTab(),
-                    Tables\Actions\EditAction::make(),
-                    Tables\Actions\Action::make('duplicate')
+                    EditAction::make(),
+                    Action::make('duplicate')
                         ->label('Nhân bản')
                         ->icon('heroicon-o-document-duplicate')
                         ->action(fn (Product $record) => $record->replicate()->push())
                         ->requiresConfirmation(),
-                    Tables\Actions\Action::make('toggle_featured')
+                    Action::make('toggle_featured')
                         ->label(fn (Product $record): string => $record->is_featured ? 'Bỏ nổi bật' : 'Đặt nổi bật')
                         ->icon(fn (Product $record): string => $record->is_featured ? 'heroicon-o-star' : 'heroicon-o-star')
                         ->color(fn (Product $record): string => $record->is_featured ? 'warning' : 'primary')
                         ->action(fn (Product $record) => $record->update(['is_featured' => ! $record->is_featured])),
-                    Tables\Actions\Action::make('toggle_visible')
+                    Action::make('toggle_visible')
                         ->label(fn (Product $record): string => $record->is_visible ? 'Ẩn khỏi catalog' : 'Hiện trong catalog')
                         ->icon(fn (Product $record): string => $record->is_visible ? 'heroicon-o-eye-slash' : 'heroicon-o-eye')
                         ->color(fn (Product $record): string => $record->is_visible ? 'gray' : 'primary')
                         ->action(fn (Product $record) => $record->update(['is_visible' => ! $record->is_visible])),
                 ]),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\BulkAction::make('publish')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    BulkAction::make('publish')
                         ->label('Xuất bản')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
                         ->action(fn ($records) => $records->each->update(['status' => 'published', 'published_at' => now()])),
-                    Tables\Actions\BulkAction::make('draft')
+                    BulkAction::make('draft')
                         ->label('Chuyển sang bản nháp')
                         ->icon('heroicon-o-pencil')
                         ->color('warning')
                         ->action(fn ($records) => $records->each->update(['status' => 'draft'])),
-                    Tables\Actions\BulkAction::make('archive')
+                    BulkAction::make('archive')
                         ->label('Lưu trữ')
                         ->icon('heroicon-o-archive-box')
                         ->color('danger')
                         ->action(fn ($records) => $records->each->update(['status' => 'archived'])),
-                    Tables\Actions\BulkAction::make('feature')
+                    BulkAction::make('feature')
                         ->label('Đặt nổi bật')
                         ->icon('heroicon-o-star')
                         ->action(fn ($records) => $records->each->update(['is_featured' => true])),
-                    Tables\Actions\BulkAction::make('unfeature')
+                    BulkAction::make('unfeature')
                         ->label('Bỏ nổi bật')
                         ->icon('heroicon-o-star')
                         ->action(fn ($records) => $records->each->update(['is_featured' => false])),
-                    Tables\Actions\BulkAction::make('hide')
+                    BulkAction::make('hide')
                         ->label('Ẩn khỏi catalog')
                         ->icon('heroicon-o-eye-slash')
                         ->action(fn ($records) => $records->each->update(['is_visible' => false])),
@@ -462,9 +488,9 @@ class ProductResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListProducts::route('/'),
-            'create' => Pages\CreateProduct::route('/create'),
-            'edit' => Pages\EditProduct::route('/{record}/edit'),
+            'index' => ListProducts::route('/'),
+            'create' => CreateProduct::route('/create'),
+            'edit' => EditProduct::route('/{record}/edit'),
         ];
     }
 

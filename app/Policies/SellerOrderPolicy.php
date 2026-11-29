@@ -135,7 +135,7 @@ class SellerOrderPolicy
             return false;
         }
 
-        $panel = Filament::getCurrentPanel();
+        $panel = Filament::getCurrentOrDefaultPanel();
 
         return $panel === null || $panel->getId() === 'seller';
     }

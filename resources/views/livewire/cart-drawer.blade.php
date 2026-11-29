@@ -255,7 +255,7 @@
                     <div class="mt-2.5 flex items-center gap-2">
                         <input
                             type="text"
-                            wire:model.defer="couponCode"
+                            wire:model="couponCode"
                             placeholder="Nhập mã ưu đãi..."
                             aria-label="Mã ưu đãi"
                             class="flex-1 text-xs border border-border-subtle px-3 py-2 uppercase tracking-wider rounded-sm bg-white text-primary-dark placeholder-muted-text focus:outline-none focus:border-primary-dark"

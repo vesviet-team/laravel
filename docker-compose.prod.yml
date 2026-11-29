@@ -18,7 +18,7 @@ services:
       - ./public:/var/www/html/public
 
   web:
-    image: nginx:alpine
+    image: nginx:1.27-alpine
     restart: always
     ports:
       - "8000:80"
@@ -31,7 +31,7 @@ services:
       - laravel-net
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     command: --skip-name-resolve
     restart: always
     environment:
@@ -47,7 +47,7 @@ services:
       - laravel-net
 
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
     restart: always
     ports:
       - "6379:6379"

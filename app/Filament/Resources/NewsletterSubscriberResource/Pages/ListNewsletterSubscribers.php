@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\NewsletterSubscriberResource\Pages;
 
 use App\Filament\Resources\NewsletterSubscriberResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListNewsletterSubscribers extends ListRecords
@@ -13,7 +13,7 @@ class ListNewsletterSubscribers extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

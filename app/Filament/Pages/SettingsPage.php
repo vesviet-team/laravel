@@ -3,32 +3,33 @@
 namespace App\Filament\Pages;
 
 use App\Settings\GeneralSettings;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage as BaseSettingsPage;
+use Filament\Schemas\Schema;
 
 class SettingsPage extends BaseSettingsPage
 {
-    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static string $settings = GeneralSettings::class;
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('site_name')
+        return $schema
+            ->components([
+                TextInput::make('site_name')
                     ->required(),
-                Forms\Components\Textarea::make('site_description')
+                Textarea::make('site_description')
                     ->required(),
-                Forms\Components\TextInput::make('contact_email')
+                TextInput::make('contact_email')
                     ->email()
                     ->required(),
-                Forms\Components\TextInput::make('contact_phone')
+                TextInput::make('contact_phone')
                     ->required(),
-                Forms\Components\TextInput::make('facebook_link')
+                TextInput::make('facebook_link')
                     ->url(),
-                Forms\Components\TextInput::make('zalo_link')
+                TextInput::make('zalo_link')
                     ->url(),
             ]);
     }

@@ -2,12 +2,33 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CategoryResource\Pages;
+use App\Filament\Resources\CategoryResource\Pages\CreateCategory;
+use App\Filament\Resources\CategoryResource\Pages\EditCategory;
+use App\Filament\Resources\CategoryResource\Pages\ListCategories;
 use App\Models\Category;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -15,45 +36,45 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-tag';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static ?string $navigationGroup = 'Shop';
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
 
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Category Information')->schema([
-                        Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                Group::make()->schema([
+                    Section::make('Category Information')->schema([
+                        TextInput::make('name')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
-                        Forms\Components\TextInput::make('slug')
+                            ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
+                        TextInput::make('slug')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
-                        Forms\Components\Select::make('parent_id')
+                        Select::make('parent_id')
                             ->label('Danh mục cha')
                             ->relationship('parent', 'name')
                             ->searchable()
                             ->preload()
                             ->createOptionForm([
-                                Forms\Components\TextInput::make('name')->required(),
-                                Forms\Components\TextInput::make('slug')->required()->unique(),
+                                TextInput::make('name')->required(),
+                                TextInput::make('slug')->required()->unique(),
                             ])
                             ->helperText('Để trống nếu đây là danh mục gốc (root).'),
-                        Forms\Components\TextInput::make('sort_order')
+                        TextInput::make('sort_order')
                             ->label('Thứ tự hiển thị')
                             ->numeric()
                             ->default(0)
                             ->minValue(0),
-                        Forms\Components\MarkdownEditor::make('description')
+                        MarkdownEditor::make('description')
                             ->columnSpanFull()
                             ->toolbarButtons([
                                 'bold', 'italic', 'strike', 'link',
@@ -61,8 +82,8 @@ class CategoryResource extends Resource
                             ]),
                     ])->columns(2),
 
-                    Forms\Components\Section::make('Hình Ảnh')->schema([
-                        Forms\Components\FileUpload::make('image_path')
+                    Section::make('Hình Ảnh')->schema([
+                        FileUpload::make('image_path')
                             ->label('Ảnh banner / thumbnail')
                             ->image()
                             ->disk('public')
@@ -78,25 +99,25 @@ class CategoryResource extends Resource
                     ]),
                 ])->columnSpan(['lg' => 2]),
 
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('SEO & Meta')->schema([
-                        Forms\Components\TextInput::make('meta_title')
+                Group::make()->schema([
+                    Section::make('SEO & Meta')->schema([
+                        TextInput::make('meta_title')
                             ->label('Meta Title')
                             ->maxLength(255)
                             ->helperText('Để trống sẽ dùng tên danh mục.'),
-                        Forms\Components\Textarea::make('meta_description')
+                        Textarea::make('meta_description')
                             ->label('Meta Description')
                             ->rows(3)
                             ->maxLength(160)
                             ->helperText('Để trống sẽ dùng mô tả danh mục. Tối đa 160 ký tự.'),
-                        Forms\Components\TextInput::make('meta_keywords')
+                        TextInput::make('meta_keywords')
                             ->label('Meta Keywords')
                             ->maxLength(255)
                             ->helperText('Từ khóa cách nhau bằng dấu phẩy.'),
                     ]),
 
-                    Forms\Components\Section::make('Visibility')->schema([
-                        Forms\Components\Toggle::make('is_visible')
+                    Section::make('Visibility')->schema([
+                        Toggle::make('is_visible')
                             ->label('Hiển thị trong navigation')
                             ->default(true)
                             ->helperText('Tắt để ẩn khỏi menu nhưng vẫn truy cập được qua link trực tiếp.'),
@@ -110,31 +131,31 @@ class CategoryResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('image_path')
+                ImageColumn::make('image_path')
                     ->label('Ảnh')
                     ->size(50),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Tên danh mục')
                     ->searchable()
                     ->weight('medium')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('slug')
+                TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable()
                     ->copyable()
                     ->copyMessage('Đã copy slug')
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('parent.name')
+                TextColumn::make('parent.name')
                     ->label('Danh mục cha')
                     ->sortable()
                     ->toggleable()
                     ->placeholder('— (Root)'),
-                Tables\Columns\TextColumn::make('sort_order')
+                TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('level')
+                TextColumn::make('level')
                     ->label('Cấp độ')
                     ->numeric()
                     ->badge()
@@ -145,73 +166,73 @@ class CategoryResource extends Resource
                         default => 'gray',
                     })
                     ->toggleable(),
-                Tables\Columns\IconColumn::make('is_visible')
+                IconColumn::make('is_visible')
                     ->label('Hiển thị')
                     ->boolean()
                     ->trueIcon('heroicon-o-eye')
                     ->falseIcon('heroicon-o-eye-slash')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('active_products_count')
+                TextColumn::make('active_products_count')
                     ->label('Sản phẩm active')
                     ->numeric()
                     ->sortable()
                     ->alignCenter()
                     ->badge()
                     ->color('success'),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Ngày tạo')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('parent')
+                SelectFilter::make('parent')
                     ->label('Danh mục cha')
                     ->relationship('parent', 'name')
                     ->searchable()
                     ->preload(),
-                Tables\Filters\TernaryFilter::make('is_visible')
+                TernaryFilter::make('is_visible')
                     ->label('Hiển thị')
                     ->placeholder('Tất cả')
                     ->trueLabel('Có')
                     ->falseLabel('Không'),
-                Tables\Filters\Filter::make('root_only')
+                Filter::make('root_only')
                     ->label('Chỉ danh mục gốc')
                     ->query(fn ($query) => $query->whereNull('parent_id')),
-                Tables\Filters\Filter::make('has_products')
+                Filter::make('has_products')
                     ->label('Có sản phẩm')
                     ->query(fn ($query) => $query->whereHas('activeProducts')),
-                Tables\Filters\Filter::make('empty')
+                Filter::make('empty')
                     ->label('Không có sản phẩm')
                     ->query(fn ($query) => $query->doesntHave('activeProducts')),
             ])
-            ->actions([
-                Tables\Actions\ActionGroup::make([
-                    Tables\Actions\EditAction::make(),
-                    Tables\Actions\Action::make('duplicate')
+            ->recordActions([
+                ActionGroup::make([
+                    EditAction::make(),
+                    Action::make('duplicate')
                         ->label('Nhân bản')
                         ->icon('heroicon-o-document-duplicate')
                         ->action(fn (Category $record) => $record->replicate()->push())
                         ->requiresConfirmation(),
-                    Tables\Actions\Action::make('view_products')
+                    Action::make('view_products')
                         ->label('Xem sản phẩm')
                         ->icon('heroicon-o-cube')
                         ->url(fn (Category $record) => route('products.index', ['category' => $record->slug]))
                         ->openUrlInNewTab(),
                 ]),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\BulkAction::make('show')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    BulkAction::make('show')
                         ->label('Hiện')
                         ->icon('heroicon-o-eye')
                         ->action(fn ($records) => $records->each->update(['is_visible' => true])),
-                    Tables\Actions\BulkAction::make('hide')
+                    BulkAction::make('hide')
                         ->label('Ẩn')
                         ->icon('heroicon-o-eye-slash')
                         ->action(fn ($records) => $records->each->update(['is_visible' => false])),
-                    Tables\Actions\BulkAction::make('reorder')
+                    BulkAction::make('reorder')
                         ->label('Sắp xếp lại (đặt sort_order = ID)')
                         ->icon('heroicon-o-arrows-right-left')
                         ->action(fn ($records) => $records->each->update(['sort_order' => $records->pluck('id')->search(fn ($id) => $id)])),
@@ -233,9 +254,9 @@ class CategoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListCategories::route('/'),
-            'create' => Pages\CreateCategory::route('/create'),
-            'edit' => Pages\EditCategory::route('/{record}/edit'),
+            'index' => ListCategories::route('/'),
+            'create' => CreateCategory::route('/create'),
+            'edit' => EditCategory::route('/{record}/edit'),
         ];
     }
 

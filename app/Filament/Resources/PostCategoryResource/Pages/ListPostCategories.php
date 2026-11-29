@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\PostCategoryResource\Pages;
 
 use App\Filament\Resources\PostCategoryResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListPostCategories extends ListRecords
@@ -13,7 +13,7 @@ class ListPostCategories extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

@@ -2,10 +2,20 @@
 
 namespace App\Filament\Resources\CustomerResource\RelationManagers;
 
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class AddressesRelationManager extends RelationManager
@@ -18,10 +28,10 @@ class AddressesRelationManager extends RelationManager
 
     protected static ?string $pluralModelLabel = 'địa chỉ';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('type')
+        return $schema->components([
+            Select::make('type')
                 ->options([
                     'shipping' => 'Giao Hàng',
                     'billing' => 'Thanh Toán',
@@ -29,58 +39,58 @@ class AddressesRelationManager extends RelationManager
                 ->required()
                 ->default('shipping'),
 
-            Forms\Components\TextInput::make('label')
+            TextInput::make('label')
                 ->label('Nhãn')
                 ->placeholder('Ví dụ: Nhà riêng, Văn phòng')
                 ->maxLength(50),
 
-            Forms\Components\TextInput::make('recipient_name')
+            TextInput::make('recipient_name')
                 ->label('Tên người nhận')
                 ->required()
                 ->maxLength(255),
 
-            Forms\Components\TextInput::make('phone')
+            TextInput::make('phone')
                 ->label('Số điện thoại')
                 ->tel()
                 ->required()
                 ->maxLength(20)
                 ->rule("regex:/^(\+84|0)[0-9]{9,10}$/"),
 
-            Forms\Components\Textarea::make('address_line_1')
+            Textarea::make('address_line_1')
                 ->label('Địa chỉ chi tiết')
                 ->required()
                 ->maxLength(500)
                 ->placeholder('Số nhà, tên đường, tòa nhà...'),
 
-            Forms\Components\Textarea::make('address_line_2')
+            Textarea::make('address_line_2')
                 ->label('Địa chỉ bổ sung')
                 ->maxLength(500)
                 ->placeholder('Khu dân cư, khu phố, thôn, xóm...'),
 
-            Forms\Components\TextInput::make('city')
+            TextInput::make('city')
                 ->label('Tỉnh/Thành phố')
                 ->required()
                 ->maxLength(100),
 
-            Forms\Components\TextInput::make('district')
+            TextInput::make('district')
                 ->label('Quận/Huyện')
                 ->required()
                 ->maxLength(100),
 
-            Forms\Components\TextInput::make('ward')
+            TextInput::make('ward')
                 ->label('Phường/Xã')
                 ->maxLength(100),
 
-            Forms\Components\TextInput::make('postal_code')
+            TextInput::make('postal_code')
                 ->label('Mã bưu chính')
                 ->maxLength(20),
 
-            Forms\Components\TextInput::make('country')
+            TextInput::make('country')
                 ->label('Quốc gia')
                 ->default('Vietnam')
                 ->maxLength(100),
 
-            Forms\Components\Toggle::make('is_default')
+            Toggle::make('is_default')
                 ->label('Địa chỉ mặc định')
                 ->default(false),
         ]);
@@ -91,7 +101,7 @@ class AddressesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('recipient_name')
             ->columns([
-                Tables\Columns\TextColumn::make('type')
+                TextColumn::make('type')
                     ->label('Loại')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -105,24 +115,24 @@ class AddressesRelationManager extends RelationManager
                         default => $state,
                     }),
 
-                Tables\Columns\TextColumn::make('label')
+                TextColumn::make('label')
                     ->label('Nhãn')
                     ->placeholder('—'),
 
-                Tables\Columns\TextColumn::make('recipient_name')
+                TextColumn::make('recipient_name')
                     ->label('Người nhận')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->label('Điện thoại')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('formatted_address')
+                TextColumn::make('formatted_address')
                     ->label('Địa chỉ đầy đủ')
                     ->limit(50)
                     ->tooltip(fn ($record) => $record->formatted_address),
 
-                Tables\Columns\IconColumn::make('is_default')
+                IconColumn::make('is_default')
                     ->label('Mặc định')
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
@@ -130,13 +140,13 @@ class AddressesRelationManager extends RelationManager
                     ->trueColor('success')
                     ->falseColor('gray'),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Tạo lúc')
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->options([
                         'shipping' => 'Giao Hàng',
                         'billing' => 'Thanh Toán',
@@ -144,15 +154,15 @@ class AddressesRelationManager extends RelationManager
                     ->label('Loại địa chỉ'),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

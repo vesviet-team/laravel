@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class OrderService
 {
@@ -24,7 +25,7 @@ class OrderService
      * rolls back and the caller may retry. This is race-safe via DB constraint,
      * not via a check-then-insert loop.
      *
-     * @throws \RuntimeException via InventoryService on stock shortfall.
+     * @throws RuntimeException via InventoryService on stock shortfall.
      */
     public function createOrder(
         array $customerData,

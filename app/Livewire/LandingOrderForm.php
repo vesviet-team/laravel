@@ -8,6 +8,8 @@ use App\Models\LandingPage;
 use Livewire\Attributes\Throttle;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use RuntimeException;
+use Throwable;
 
 class LandingOrderForm extends Component
 {
@@ -103,9 +105,9 @@ class LandingOrderForm extends Component
             $this->address = '';
             $this->note = '';
 
-        } catch (CommerceException|\RuntimeException $e) {
+        } catch (CommerceException|RuntimeException $e) {
             $this->errorMsg = $e->getMessage();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->errorMsg = 'Lỗi hệ thống, vui lòng thử lại hoặc liên hệ hỗ trợ.';
             report($e);
         } finally {

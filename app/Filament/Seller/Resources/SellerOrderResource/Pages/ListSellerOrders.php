@@ -3,7 +3,7 @@
 namespace App\Filament\Seller\Resources\SellerOrderResource\Pages;
 
 use App\Filament\Seller\Resources\SellerOrderResource;
-use Filament\Actions;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 
 class ListSellerOrders extends ListRecords
@@ -13,7 +13,7 @@ class ListSellerOrders extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('export')
+            Action::make('export')
                 ->label('Xuất Excel')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(fn () => null)

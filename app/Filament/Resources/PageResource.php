@@ -2,13 +2,30 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PageResource\Pages;
+use App\Filament\Resources\PageResource\Pages\CreatePage;
+use App\Filament\Resources\PageResource\Pages\EditPage;
+use App\Filament\Resources\PageResource\Pages\ListPages;
 use App\Models\Page;
 use App\Rules\ReservedRouteRule;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -16,27 +33,27 @@ class PageResource extends Resource
 {
     protected static ?string $model = Page::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document';
 
-    protected static ?string $navigationGroup = 'Blog & CMS';
+    protected static string|\UnitEnum|null $navigationGroup = 'Blog & CMS';
 
     protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Thông Tin Trang')->schema([
-                    Forms\Components\TextInput::make('title')
+        return $schema
+            ->components([
+                Section::make('Thông Tin Trang')->schema([
+                    TextInput::make('title')
                         ->label('Tiêu đề trang')
                         ->required()
                         ->maxLength(255)
                         ->live(onBlur: true)
-                        ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
+                        ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
 
-                    Forms\Components\TextInput::make('slug')
+                    TextInput::make('slug')
                         ->label('Đường dẫn (Slug)')
                         ->required()
                         ->maxLength(255)
@@ -44,7 +61,7 @@ class PageResource extends Resource
                         ->rules([new ReservedRouteRule])
                         ->helperText('Đường dẫn trang tĩnh: ví dụ chinh-sach-bao-hanh sẽ tương ứng với URL /chinh-sach-bao-hanh. Không được trùng với route hệ thống.'),
 
-                    Forms\Components\Select::make('template')
+                    Select::make('template')
                         ->label('Giao diện mẫu (Template)')
                         ->options([
                             'default' => 'Trang tiêu chuẩn (Standard Page)',
@@ -54,11 +71,11 @@ class PageResource extends Resource
                         ->default('default')
                         ->required(),
 
-                    Forms\Components\Toggle::make('is_published')
+                    Toggle::make('is_published')
                         ->label('Xuất bản (Công khai)')
                         ->default(true),
 
-                    Forms\Components\RichEditor::make('body')
+                    RichEditor::make('body')
                         ->label('Nội dung trang')
                         ->required()
                         ->fileAttachmentsDisk('public')
@@ -66,17 +83,17 @@ class PageResource extends Resource
                         ->columnSpanFull(),
                 ])->columns(2),
 
-                Forms\Components\Section::make('Cài Đặt SEO & Social Share')->schema([
-                    Forms\Components\TextInput::make('seo_title')
+                Section::make('Cài Đặt SEO & Social Share')->schema([
+                    TextInput::make('seo_title')
                         ->label('Tiêu đề SEO')
                         ->maxLength(255),
 
-                    Forms\Components\Textarea::make('seo_description')
+                    Textarea::make('seo_description')
                         ->label('Mô tả SEO')
                         ->rows(2)
                         ->maxLength(255),
 
-                    Forms\Components\FileUpload::make('og_image')
+                    FileUpload::make('og_image')
                         ->label('Ảnh Social Share')
                         ->image()
                         ->disk('public')
@@ -90,34 +107,34 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')
+                TextColumn::make('title')
                     ->label('Tiêu đề trang')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('slug')
+                TextColumn::make('slug')
                     ->label('Slug / URL')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('template')
+                TextColumn::make('template')
                     ->label('Giao diện')
                     ->badge()
                     ->color('gray'),
 
-                Tables\Columns\IconColumn::make('is_published')
+                IconColumn::make('is_published')
                     ->label('Xuất bản')
                     ->boolean(),
 
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->label('Cập nhật lần cuối')
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('is_published')
+                TernaryFilter::make('is_published')
                     ->label('Xuất bản'),
 
-                Tables\Filters\SelectFilter::make('template')
+                SelectFilter::make('template')
                     ->label('Giao diện')
                     ->options([
                         'default' => 'Default',
@@ -125,19 +142,19 @@ class PageResource extends Resource
                         'full_width' => 'Full Width',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('preview')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('preview')
                     ->label('Xem trang')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (Page $record): string => url('/'.$record->slug))
                     ->openUrlInNewTab()
                     ->color('gray'),
-                Tables\Actions\DeleteAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -152,9 +169,9 @@ class PageResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPages::route('/'),
-            'create' => Pages\CreatePage::route('/create'),
-            'edit' => Pages\EditPage::route('/{record}/edit'),
+            'index' => ListPages::route('/'),
+            'create' => CreatePage::route('/create'),
+            'edit' => EditPage::route('/{record}/edit'),
         ];
     }
 }

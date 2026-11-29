@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\ProductReviewResource\Pages;
 
 use App\Filament\Resources\ProductReviewResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListProductReviews extends ListRecords
@@ -13,7 +13,7 @@ class ListProductReviews extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

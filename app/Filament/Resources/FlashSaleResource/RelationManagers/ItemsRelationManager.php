@@ -3,43 +3,51 @@
 namespace App\Filament\Resources\FlashSaleResource\RelationManagers;
 
 use App\Models\Product;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Closure;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class ItemsRelationManager extends RelationManager
 {
     protected static string $relationship = 'items';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('product_id')
+        return $schema
+            ->components([
+                Select::make('product_id')
                     ->relationship('product', 'name')
                     ->required()
                     ->searchable()
                     ->preload()
                     ->live(onBlur: true),
-                Forms\Components\TextInput::make('price')
+                TextInput::make('price')
                     ->required()
                     ->integer()
                     ->minValue(0)
                     ->rules([
-                        fn (Forms\Get $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
+                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
                             $product = Product::find($get('product_id'));
                             if ($product && $value >= $product->price) {
                                 $fail('Giá Flash Sale ('.number_format($value, 0, ',', '.').'đ) phải nhỏ hơn giá gốc của sản phẩm ('.number_format($product->price, 0, ',', '.').'đ).');
                             }
                         },
                     ]),
-                Forms\Components\TextInput::make('quantity')
+                TextInput::make('quantity')
                     ->required()
                     ->numeric()
                     ->minValue(1),
-                Forms\Components\TextInput::make('sold_quantity')
+                TextInput::make('sold_quantity')
                     ->numeric()
                     ->default(0)
                     ->disabled()
@@ -52,24 +60,24 @@ class ItemsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('product.name')
             ->columns([
-                Tables\Columns\TextColumn::make('product.name'),
-                Tables\Columns\TextColumn::make('price')->money('VND'),
-                Tables\Columns\TextColumn::make('quantity'),
-                Tables\Columns\TextColumn::make('sold_quantity'),
+                TextColumn::make('product.name'),
+                TextColumn::make('price')->money('VND'),
+                TextColumn::make('quantity'),
+                TextColumn::make('sold_quantity'),
             ])
             ->filters([
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

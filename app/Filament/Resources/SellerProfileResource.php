@@ -2,60 +2,70 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\SellerProfileResource\Pages;
+use App\Filament\Resources\SellerProfileResource\Pages\CreateSellerProfile;
+use App\Filament\Resources\SellerProfileResource\Pages\EditSellerProfile;
+use App\Filament\Resources\SellerProfileResource\Pages\ListSellerProfiles;
 use App\Models\SellerProfile;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
 class SellerProfileResource extends Resource
 {
     protected static ?string $model = SellerProfile::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-storefront';
 
     protected static ?string $navigationLabel = 'Sellers';
 
     protected static ?string $modelLabel = 'Seller';
 
-    protected static ?string $navigationGroup = 'Shop';
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('user_id')
+        return $schema
+            ->components([
+                Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required()
                     ->label('Chủ sở hữu'),
-                Forms\Components\TextInput::make('shop_name')
+                TextInput::make('shop_name')
                     ->required()
                     ->maxLength(255)
                     ->label('Tên Shop'),
-                Forms\Components\TextInput::make('subdomain')
+                TextInput::make('subdomain')
                     ->required()
                     ->maxLength(255)
                     ->label('Subdomain (cố định)')
                     ->disabled()
                     ->helperText('Subdomain không thể thay đổi sau khi tạo (dùng bởi Spatie tenant resolution).'),
-                Forms\Components\TextInput::make('shop_slug')
+                TextInput::make('shop_slug')
                     ->label('Shop Slug (/shop/{slug})')
                     ->required()
                     ->regex('/^[a-z0-9][a-z0-9\-]{0,61}[a-z0-9]$|^[a-z0-9]{1,63}$/')
                     ->unique(table: 'seller_profiles', column: 'shop_slug', ignoreRecord: true)
                     ->maxLength(63)
                     ->helperText('Admin only. Chỉ a-z, 0-9, dấu gạch nối (-). URL: demo.tanhdev.com/shop/{slug}'),
-                Forms\Components\TextInput::make('phone')
+                TextInput::make('phone')
                     ->tel()
                     ->maxLength(255)
                     ->label('Số điện thoại'),
-                Forms\Components\TextInput::make('email')
+                TextInput::make('email')
                     ->email()
                     ->maxLength(255)
                     ->label('Email'),
-                Forms\Components\Select::make('status')
+                Select::make('status')
                     ->options([
                         'active' => 'Hoạt động',
                         'pending' => 'Chờ duyệt',
@@ -64,15 +74,15 @@ class SellerProfileResource extends Resource
                     ->required()
                     ->default('active')
                     ->label('Trạng thái'),
-                Forms\Components\TextInput::make('shipping_type')
+                TextInput::make('shipping_type')
                     ->default('freeship')
                     ->maxLength(255)
                     ->label('Loại vận chuyển'),
-                Forms\Components\TextInput::make('shipping_fee')
+                TextInput::make('shipping_fee')
                     ->numeric()
                     ->default(0)
                     ->label('Phí vận chuyển'),
-                Forms\Components\Textarea::make('bio')
+                Textarea::make('bio')
                     ->columnSpanFull()
                     ->label('Giới thiệu'),
             ]);
@@ -82,24 +92,24 @@ class SellerProfileResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('user.name')
+                TextColumn::make('user.name')
                     ->searchable()
                     ->label('Chủ sở hữu'),
-                Tables\Columns\TextColumn::make('shop_name')
+                TextColumn::make('shop_name')
                     ->searchable()
                     ->label('Tên Shop'),
-                Tables\Columns\TextColumn::make('subdomain')
+                TextColumn::make('subdomain')
                     ->searchable()
                     ->label('Subdomain'),
-                Tables\Columns\TextColumn::make('shop_slug')
+                TextColumn::make('shop_slug')
                     ->searchable()
                     ->label('Shop Slug (/shop/...)')
                     ->copyable()
                     ->copyMessage('Đã sao chép!'),
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->searchable()
                     ->label('Số điện thoại'),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
@@ -108,23 +118,23 @@ class SellerProfileResource extends Resource
                         default => 'gray',
                     })
                     ->label('Trạng thái'),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label('Ngày tạo'),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make(),
+                    RestoreBulkAction::make(),
                 ]),
             ]);
     }
@@ -139,9 +149,9 @@ class SellerProfileResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListSellerProfiles::route('/'),
-            'create' => Pages\CreateSellerProfile::route('/create'),
-            'edit' => Pages\EditSellerProfile::route('/{record}/edit'),
+            'index' => ListSellerProfiles::route('/'),
+            'create' => CreateSellerProfile::route('/create'),
+            'edit' => EditSellerProfile::route('/{record}/edit'),
         ];
     }
 }

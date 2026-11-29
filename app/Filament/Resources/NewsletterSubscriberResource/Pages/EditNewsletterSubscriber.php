@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\NewsletterSubscriberResource\Pages;
 
 use App\Filament\Resources\NewsletterSubscriberResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditNewsletterSubscriber extends EditRecord
@@ -13,7 +13,7 @@ class EditNewsletterSubscriber extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

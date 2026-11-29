@@ -2,37 +2,45 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ProductReviewResource\Pages;
+use App\Filament\Resources\ProductReviewResource\Pages\CreateProductReview;
+use App\Filament\Resources\ProductReviewResource\Pages\EditProductReview;
+use App\Filament\Resources\ProductReviewResource\Pages\ListProductReviews;
 use App\Models\ProductReview;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ProductReviewResource extends Resource
 {
     protected static ?string $model = ProductReview::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-star';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-star';
 
-    protected static ?string $navigationGroup = 'Shop';
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
 
     protected static ?int $navigationSort = 3;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('product_id')
+        return $schema
+            ->components([
+                Select::make('product_id')
                     ->relationship('product', 'name')
                     ->required()
                     ->searchable(),
-                Forms\Components\Select::make('customer_id')
+                Select::make('customer_id')
                     ->relationship('customer', 'id')
                     ->required()
                     ->searchable(),
-                Forms\Components\Select::make('rating')
+                Select::make('rating')
                     ->options([
                         1 => '1 Star',
                         2 => '2 Stars',
@@ -41,10 +49,10 @@ class ProductReviewResource extends Resource
                         5 => '5 Stars',
                     ])
                     ->required(),
-                Forms\Components\Textarea::make('comment')
+                Textarea::make('comment')
                     ->required()
                     ->columnSpanFull(),
-                Forms\Components\Select::make('status')
+                Select::make('status')
                     ->options([
                         'pending' => 'Pending',
                         'approved' => 'Approved',
@@ -59,10 +67,10 @@ class ProductReviewResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('product.name')->searchable(),
-                Tables\Columns\TextColumn::make('customer.id')->searchable(),
-                Tables\Columns\TextColumn::make('rating')->numeric()->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('product.name')->searchable(),
+                TextColumn::make('customer.id')->searchable(),
+                TextColumn::make('rating')->numeric()->sortable(),
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'pending' => 'warning',
@@ -70,34 +78,34 @@ class ProductReviewResource extends Resource
                         'hidden' => 'danger',
                         default => 'gray',
                     }),
-                Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'pending' => 'Pending',
                         'approved' => 'Approved',
                         'hidden' => 'Hidden',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('Approve')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('Approve')
                     ->action(fn (ProductReview $record) => $record->update(['status' => 'approved']))
                     ->requiresConfirmation()
                     ->color('success')
                     ->icon('heroicon-o-check-circle')
                     ->visible(fn (ProductReview $record) => $record->status === 'pending'),
-                Tables\Actions\Action::make('Hide')
+                Action::make('Hide')
                     ->action(fn (ProductReview $record) => $record->update(['status' => 'hidden']))
                     ->requiresConfirmation()
                     ->color('danger')
                     ->icon('heroicon-o-eye-slash')
                     ->visible(fn (ProductReview $record) => $record->status === 'pending'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -112,9 +120,9 @@ class ProductReviewResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListProductReviews::route('/'),
-            'create' => Pages\CreateProductReview::route('/create'),
-            'edit' => Pages\EditProductReview::route('/{record}/edit'),
+            'index' => ListProductReviews::route('/'),
+            'create' => CreateProductReview::route('/create'),
+            'edit' => EditProductReview::route('/{record}/edit'),
         ];
     }
 }

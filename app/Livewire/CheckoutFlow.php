@@ -18,6 +18,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Throwable;
 
 #[Layout('layouts.storefront')]
 class CheckoutFlow extends Component
@@ -189,7 +190,7 @@ class CheckoutFlow extends Component
             );
 
             $this->shippingFee = isset($rates[0]['total_amount']) ? (float) $rates[0]['total_amount'] : 0;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Shipping fee calculation failed', ['error' => $e->getMessage()]);
             $this->shippingFee = 0;
         }
@@ -429,7 +430,7 @@ class CheckoutFlow extends Component
             $this->redirectRoute('checkout.success', ['order_number' => $order->order_number]);
         } catch (CommerceException $e) {
             $this->errorMessage = $e->getMessage();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('Checkout failed', [
                 'exception' => get_class($e),
                 'message' => $e->getMessage(),

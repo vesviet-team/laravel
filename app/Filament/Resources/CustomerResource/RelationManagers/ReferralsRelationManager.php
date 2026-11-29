@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\CustomerResource\RelationManagers;
 
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 
 class ReferralsRelationManager extends RelationManager
@@ -18,31 +21,31 @@ class ReferralsRelationManager extends RelationManager
 
     protected static ?string $pluralModelLabel = 'người được giới thiệu';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->label('Tên')
                 ->disabled(),
 
-            Forms\Components\TextInput::make('email')
+            TextInput::make('email')
                 ->label('Email')
                 ->disabled(),
 
-            Forms\Components\TextInput::make('phone')
+            TextInput::make('phone')
                 ->label('Điện thoại')
                 ->disabled(),
 
-            Forms\Components\TextInput::make('referral_code')
+            TextInput::make('referral_code')
                 ->label('Mã giới thiệu của họ')
                 ->disabled(),
 
-            Forms\Components\TextInput::make('loyalty_points')
+            TextInput::make('loyalty_points')
                 ->label('Điểm thưởng')
                 ->disabled()
                 ->numeric(),
 
-            Forms\Components\DateTimePicker::make('created_at')
+            DateTimePicker::make('created_at')
                 ->label('Ngày tham gia')
                 ->disabled(),
         ]);
@@ -53,51 +56,51 @@ class ReferralsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('name')
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Tên')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->label('Email')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->label('Điện thoại')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('referral_code')
+                TextColumn::make('referral_code')
                     ->label('Mã giới thiệu')
                     ->copyable()
                     ->copyMessage('Đã sao chép mã')
                     ->placeholder('—'),
 
-                Tables\Columns\TextColumn::make('loyalty_points')
+                TextColumn::make('loyalty_points')
                     ->label('Điểm thưởng')
                     ->numeric()
                     ->formatStateUsing(fn ($state) => number_format((int) $state).'đ')
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('orders_count')
+                TextColumn::make('orders_count')
                     ->label('Số đơn hàng')
                     ->numeric()
                     ->sortable()
                     ->default(0),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Ngày tham gia')
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\Filter::make('has_orders')
+                Filter::make('has_orders')
                     ->label('Đã đặt hàng')
                     ->query(fn ($query) => $query->whereHas('orders', fn ($q) => $q->whereIn('status', ['confirmed', 'processing', 'shipped', 'delivered']))),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
+            ->recordActions([
+                ViewAction::make(),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public function isReadOnly(): bool

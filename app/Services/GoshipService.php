@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use Exception;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -67,7 +68,7 @@ class GoshipService
             }
 
             Log::error('Goship calculate rates failed', ['response' => $response->body()]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Goship calculate rates error', ['message' => $e->getMessage()]);
         }
 
@@ -122,7 +123,7 @@ class GoshipService
             }
 
             Log::error('Goship create waybill failed', ['response' => $response->body(), 'order_id' => $order->id]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Goship create waybill error', ['message' => $e->getMessage(), 'order_id' => $order->id]);
         }
 

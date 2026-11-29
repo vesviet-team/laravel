@@ -1,6 +1,6 @@
 # Laravel E-Commerce Storefront
 
-A production-grade server-rendered e-commerce storefront built with Laravel 13, Filament 3, and Livewire 3. Deployed on cPanel/Docker with MySQL.
+A production-grade server-rendered e-commerce storefront built with Laravel 13, Filament 5, and Livewire 4. Deployed on K3s via GitOps CI/CD with MySQL 8.4 and Redis 7.
 
 ---
 
@@ -8,16 +8,16 @@ A production-grade server-rendered e-commerce storefront built with Laravel 13, 
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | Laravel 13.x (PHP 8.3+) |
-| Admin Panel | Filament 3 + filament-shield (RBAC) |
-| Frontend | Blade + Livewire 3 + Vite |
-| Auth | Custom customer guard + Filament admin guard |
-| Database | MySQL 8.0 (production), SQLite (local dev only) |
-| Queue | Database-backed (upgradeable to Redis) |
-| Cache | Database-backed (upgradeable to Redis) |
+| Runtime | PHP 8.5 (`^8.4.1\|^8.5`, Docker `php:8.5.13-fpm`) |
+| Framework | Laravel 13 (`^13.44`) |
+| Admin & Seller Panels | Filament 5 (`^5.0`) + Filament Shield 4 (`^4.0`) + Spatie Permission 8 (`^8.0`) |
+| Frontend | Blade + Livewire 4 (`^4.0`) + Vite 8 + Tailwind CSS 4 (Node 22+) |
+| Auth | Custom customer guard + Filament `web` guard (2FA + concurrent session control) |
+| Database | MySQL 8.4 LTS (production & CI parity), SQLite (fast local dev/CI) |
+| Queue & Cache | Redis 7 (`redis:7-alpine` in Docker/K3s; DB fallback locally) |
 | Shipping | Goship API (COD + shipping calculation) |
-| PDF | barryvdh/laravel-dompdf |
-| Testing | Pest PHP 4 |
+| PDF | `barryvdh/laravel-dompdf` (`^3.1`) |
+| Quality & Testing | Pest PHP 5 (`^5.0` / PHPUnit 13) + Larastan 3 (PHPStan 2, level 5) + Laravel Pint |
 
 ---
 
@@ -27,8 +27,9 @@ A production-grade server-rendered e-commerce storefront built with Laravel 13, 
 app/
   Actions/           # Transaction owners (ADR-S2) — ProcessCheckoutAction, CancelOrderAction
   Enums/             # Typed value objects — OrderStatus, CustomerTier
-  Filament/          # Admin panel resources, pages, widgets
-  Http/Controllers/  # Storefront + Admin controllers (thin layer only)
+  Filament/          # Admin & Seller panel resources, pages, widgets (Filament 5 Schema API)
+  Http/Controllers/  # Storefront + Admin + Webhook controllers (thin layer only)
+  Livewire/          # Interactive storefront & seller components (Livewire 4)
   Models/            # Eloquent models
   Services/          # Business logic services (called inside Actions)
     Promotions/      # Core PromotionEngine + strategies + DTOs
@@ -42,6 +43,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for ADR details. Key decisions:
 
 - **ADR-S2 (Transaction Boundary)**: `DB::transaction()` is only permitted inside `app/Actions/`. Services must be called from within an active transaction. Enforced by CI fitness function.
 - **ADR-S3 (Structural Trust Zones)**: `.env` and `database/*.sqlite` must never be committed to git. Pre-commit patterns enforced via CI.
+- **ADR-S5 (Vite Manifest Coverage)**: Every CSS/JS entry passed to `viteTheme()` or `registerRenderHook()` must be registered in `vite.config.js`. Enforced by CI.
 - **ADR-B1 (Customer Tier Ownership)**: Tier computation lives exclusively in `CustomerTierResolver`. `PromotionRule` consumes `CustomerTier` enum values — it does not compute tiers.
 - **ADR-B2 (Legacy Combo Rule)**: The 5% two-item combo discount is being migrated from hardcoded logic to a `PromotionRule` DB record. See `database/seeders/PromotionSeeder.php`.
 
@@ -51,10 +53,11 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for ADR details. Key decisions:
 
 ### Prerequisites
 
-- PHP 8.3+
+- PHP 8.4.1+ / 8.5 (`^8.4.1|^8.5`)
 - Composer 2.x
-- Node.js 20+ (for Vite)
-- MySQL 8.0 or SQLite (local only)
+- Node.js 22+ (for Vite 8 & Tailwind CSS 4)
+- MySQL 8.4 or SQLite (local only)
+- Redis 7 (optional locally, used in Docker/K3s)
 
 ### Setup
 
@@ -74,34 +77,37 @@ php artisan key:generate
 php artisan migrate
 php artisan db:seed
 
-# 4. Start dev server
+# 4. Build frontend assets & start dev server
+npm run build
 php artisan serve
 npm run dev
 ```
 
-### Admin Panel
+### Admin & Seller Panels
 
-Access at `/admin`. Create the first admin user:
+Access Admin at `/admin` and Seller Center at `/seller`. Grant an existing user admin access:
 
 ```bash
-php artisan make:filament-user
+php artisan admin:grant user@example.com
 php artisan shield:generate --all --panel=admin
 ```
 
 ---
 
-## Running Tests
+## Running Tests & Quality Checks
 
 ```bash
-# All tests
-php artisan test
+# Full test suite
+php -d memory_limit=512M ./vendor/bin/pest --compact
 
 # Specific suite
 php artisan test --filter CustomerAuthTest
 php artisan test --filter ProcessCheckoutActionTest
 
-# With coverage
-php artisan test --coverage
+# Static analysis (Larastan level 5) & style check
+./vendor/bin/phpstan analyse --memory-limit=1G
+./vendor/bin/pint --test
+composer audit --locked
 ```
 
 ---
@@ -115,25 +121,27 @@ See `.env.example` for the full reference. Critical production variables:
 | `APP_DEBUG` | `false` |
 | `LOG_LEVEL` | `error` |
 | `SESSION_ENCRYPT` | `true` |
+| `SESSION_SECURE_COOKIE` | `true` |
 | `GOSHIP_TOKEN` | Required for shipping rates |
+| `BANK_WEBHOOK_SECRET` | Required for VietQR webhook HMAC verification |
 | `MAIL_MAILER` | SMTP provider credentials |
 
 ---
 
 ## CI/CD
 
-GitHub Actions workflow (`.github/workflows/ci-cd.yml`) runs:
+GitHub Actions workflow (`.github/workflows/ci-cd.yml`) runs on self-hosted K3s runners:
 
-1. **Architectural Fitness Functions** — ADR-S2 transaction boundary check, ADR-S3 secret scanner
-2. **Pest Tests** — Full test suite against MySQL
-3. **Docker Build** — On `main` branch only
-4. **Deploy** — Self-hosted runner, Docker Compose
+1. **Quality Gate & Architectural Fitness (`lint`)** — `composer audit --locked`, Laravel Pint, Larastan (PHPStan level 5), ADR-S2, ADR-S3, ADR-S5
+2. **Automated Testing (`test` & `test-mysql`)** — Full Pest 5 suite on SQLite and MySQL 8.4 parity (including `migrate:fresh`, `migrate:rollback`, `migrate`)
+3. **Docker Build & Security Scan (`build`)** — Vite build + `docker/php/Dockerfile.prod` (`php:8.5.13-fpm`) + Anchore SBOM vulnerability gate + GHCR push (`main` only)
+4. **GitOps Write-Back Deploy (`deploy`)** — Updates `vesviet-team/gitops` (`apps/laravel/kustomization.yaml`) for ArgoCD sync
 
 ---
 
 ## Deployment
 
-See [DEPLOY.md](DEPLOY.md) for Docker Compose deployment and [CPANEL_SETUP.md](CPANEL_SETUP.md) for cPanel hosting setup.
+See [DEPLOY.md](DEPLOY.md) for Docker Compose (`mysql:8.4`, `redis:7-alpine`, `nginx:1.27-alpine`) and [CPANEL_SETUP.md](CPANEL_SETUP.md) for cPanel hosting setup.
 
 ---
 

@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Spatie\Multitenancy\Jobs\NotTenantAware;
+use Throwable;
 
 /**
  * A1/A3: Send order confirmation email asynchronously via the database queue.
@@ -48,7 +49,7 @@ class SendOrderConfirmationEmail implements NotTenantAware, ShouldQueue
 
         try {
             Mail::to($order->email)->send(new OrderConfirmationMail($order));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('Order confirmation email failed', [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
@@ -61,7 +62,7 @@ class SendOrderConfirmationEmail implements NotTenantAware, ShouldQueue
         }
     }
 
-    public function failed(OrderPlaced $event, \Throwable $exception): void
+    public function failed(OrderPlaced $event, Throwable $exception): void
     {
         Log::error('Order confirmation email permanently failed', [
             'order_id' => $event->order->id,

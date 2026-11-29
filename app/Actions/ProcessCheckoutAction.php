@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 class ProcessCheckoutAction
 {
@@ -274,7 +275,7 @@ class ProcessCheckoutAction
             );
 
             return isset($rates[0]['total_amount']) ? (int) $rates[0]['total_amount'] : 0;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Goship shipping rate resolution failed; falling back to 0', ['error' => $e->getMessage()]);
 
             return 0;

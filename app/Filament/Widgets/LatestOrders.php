@@ -4,7 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
-use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 
@@ -21,14 +21,14 @@ class LatestOrders extends BaseWidget
                 Order::latest()->limit(5)
             )
             ->columns([
-                Tables\Columns\TextColumn::make('order_number')->searchable(),
-                Tables\Columns\TextColumn::make('customer.name'),
-                Tables\Columns\TextColumn::make('total_amount')->money('VND'),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('order_number')->searchable(),
+                TextColumn::make('customer.name'),
+                TextColumn::make('total_amount')->money('VND'),
+                TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label())
                     ->color(fn (OrderStatus $state): string => $state->color()),
-                Tables\Columns\TextColumn::make('created_at')->dateTime(),
+                TextColumn::make('created_at')->dateTime(),
             ]);
     }
 }

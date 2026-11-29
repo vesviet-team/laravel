@@ -30,6 +30,10 @@ return [
 
         'role' => Role::class,
 
+        'team' => null,
+
+        'default_model' => null,
+
     ],
 
     'table_names' => [
@@ -202,5 +206,7 @@ return [
          */
 
         'store' => 'default',
+
+        // 'column_names_except' => ['created_at', 'updated_at', 'deleted_at'],
     ],
 ];

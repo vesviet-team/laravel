@@ -15,6 +15,11 @@ use App\Policies\SellerOrderPolicy;
 use App\Policies\SellerPagePolicy;
 use App\Policies\SellerProductPolicy;
 use App\Settings\GeneralSettings;
+use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use Exception;
+use Filament\Pages\BasePage;
+use Filament\Resources\Resource;
+use Filament\Widgets\Widget;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -23,6 +28,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,6 +48,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Preserve Shield v3 permission key naming (e.g. view_any_flash::sale, page_*, widget_*).
+        FilamentShield::buildPermissionKeyUsing(function (string $entity, ?string $affix, string $subject): ?string {
+            if (is_subclass_of($entity, Resource::class)) {
+                return Str::snake((string) $affix).'_'.Str::of($subject)->snake('::')->toString();
+            }
+
+            if (is_subclass_of($entity, BasePage::class)) {
+                return 'page_'.$subject;
+            }
+
+            if (is_subclass_of($entity, Widget::class)) {
+                return 'widget_'.$subject;
+            }
+
+            return null;
+        });
+
         // Super Admin bypass for all Shield and policy permission gates.
         // Instance guard: gates may also be evaluated for non-User
         // authenticatables (e.g. Customer on the customer guard) — they must
@@ -109,7 +132,7 @@ class AppServiceProvider extends ServiceProvider
         // Expose settings to all views
         try {
             View::share('globalSettings', app(GeneralSettings::class));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Settings might not be migrated yet
         }
     }

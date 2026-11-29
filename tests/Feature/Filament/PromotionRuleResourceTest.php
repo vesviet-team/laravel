@@ -352,6 +352,9 @@ test('rejects duplicate coupon code on create promotion rule', function () {
 // ==========================================
 
 test('can edit an existing promotion rule and update values and conditions', function () {
+    $cat1 = Category::create(['name' => 'Ghế', 'slug' => 'ghe', 'is_visible' => true]);
+    $cat2 = Category::create(['name' => 'Bàn', 'slug' => 'ban', 'is_visible' => true]);
+
     $rule = PromotionRule::create([
         'name' => 'Rule Ban Đầu',
         'code' => 'OLDCODE',
@@ -370,7 +373,7 @@ test('can edit an existing promotion rule and update values and conditions', fun
             'priority' => 1,
             'is_active' => true,
             'conditions' => [
-                'category_ids' => [5, 6],
+                'category_ids' => [$cat1->id, $cat2->id],
             ],
         ])
         ->call('save')
@@ -382,7 +385,7 @@ test('can edit an existing promotion rule and update values and conditions', fun
     expect($rule->discount_value)->toEqual(25.00);
     expect($rule->priority)->toBe(1);
     expect($rule->is_active)->toBeTrue();
-    expect($rule->conditions['category_ids'])->toEqual([5, 6]);
+    expect($rule->conditions['category_ids'])->toEqual([$cat1->id, $cat2->id]);
 });
 
 test('can delete a promotion rule via table delete action', function () {

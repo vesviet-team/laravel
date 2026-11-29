@@ -5,7 +5,7 @@ namespace App\Filament\Seller\Resources\SellerPageResource\Pages;
 use App\Actions\UpdateSellerPageAction;
 use App\Exceptions\SellerActionException;
 use App\Filament\Seller\Resources\SellerPageResource;
-use Filament\Actions;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -29,7 +29,7 @@ class EditSellerPage extends EditRecord
         $appHost = parse_url(config('app.url'), PHP_URL_HOST) ?? 'localhost';
 
         return [
-            Actions\Action::make('view_live')
+            Action::make('view_live')
                 ->label('Xem trang trực tiếp')
                 ->url("https://{$subdomain}.{$appHost}")
                 ->openUrlInNewTab()

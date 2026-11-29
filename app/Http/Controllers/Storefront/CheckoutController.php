@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Province;
 use App\Services\CartService;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CheckoutController extends Controller
 {
@@ -78,7 +79,7 @@ class CheckoutController extends Controller
             return back()
                 ->with('error', $e->getMessage())
                 ->withInput();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // P1-02: Generic/system exceptions MUST NOT expose $e->getMessage() to the user
             // (could contain DB errors, stack traces, internal class names — OWASP A05)
             // [B-04] Do NOT log raw cart session data — use only safe metadata (item count).

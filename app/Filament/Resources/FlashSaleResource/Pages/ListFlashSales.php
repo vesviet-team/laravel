@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\FlashSaleResource\Pages;
 
 use App\Filament\Resources\FlashSaleResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListFlashSales extends ListRecords
@@ -13,7 +13,7 @@ class ListFlashSales extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

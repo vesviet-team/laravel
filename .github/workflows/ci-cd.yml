@@ -31,7 +31,7 @@ jobs:
       - name: Setup PHP for Quality Checks
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: mbstring, xml, ctype, iconv
           coverage: none
 
@@ -46,8 +46,14 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Security Audit (Composer)
+        run: composer audit --locked
+
       - name: Check Code Style (Laravel Pint)
         run: ./vendor/bin/pint --test
+
+      - name: Static Analysis (Larastan)
+        run: APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')" ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 
       - name: '[ADR-S4] Enforce ADR-S2: DB::transaction only in app/Actions/'
         run: |
@@ -209,7 +215,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
           coverage: none
 
@@ -235,15 +241,15 @@ jobs:
           DB_DATABASE: ':memory:'
 
   # ──────────────────────────────────────────────────────────────
-  # Stage 2b: MySQL 8.0 Parity & Concurrency Tests
+  # Stage 2b: MySQL 8.4 Parity & Concurrency Tests
   # ──────────────────────────────────────────────────────────────
   test-mysql:
-    name: Run Tests (MySQL 8.0 Parity)
+    name: Run Tests (MySQL 8.4 Parity)
     runs-on: [self-hosted, linux, x64, docker]
     needs: lint
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: secret
           MYSQL_DATABASE: laravel_test
@@ -261,7 +267,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, bcmath, soap, intl, gd, exif, iconv
           coverage: none
 
@@ -304,7 +310,7 @@ jobs:
           echo "Failed to connect to MySQL service container via all candidates"
           exit 1
 
-      - name: Verify Migration Symmetry & Run Tests (MySQL 8.0)
+      - name: Verify Migration Symmetry & Run Tests (MySQL 8.4)
         run: |
           cp .env.example .env
           export APP_KEY=$(php artisan key:generate --show)

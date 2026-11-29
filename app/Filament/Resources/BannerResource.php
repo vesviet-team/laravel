@@ -2,12 +2,29 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\BannerResource\Pages;
+use App\Filament\Resources\BannerResource\Pages\CreateBanner;
+use App\Filament\Resources\BannerResource\Pages\EditBanner;
+use App\Filament\Resources\BannerResource\Pages\ListBanners;
 use App\Models\Banner;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -15,38 +32,38 @@ class BannerResource extends Resource
 {
     protected static ?string $model = Banner::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-photo';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
-    protected static ?string $navigationGroup = 'Marketing';
+    protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 // CỘT CHÍNH (Chiếm 2/3 bề ngang trên màn hình lớn)
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Nội Dung & Hình Ảnh Banner')->schema([
-                        Forms\Components\TextInput::make('title')
+                Group::make()->schema([
+                    Section::make('Nội Dung & Hình Ảnh Banner')->schema([
+                        TextInput::make('title')
                             ->label('Tiêu đề banner')
                             ->required()
                             ->maxLength(255)
                             ->helperText('Tiêu đề chính hiển thị nổi bật trên banner.'),
 
-                        Forms\Components\TextInput::make('eyebrow')
+                        TextInput::make('eyebrow')
                             ->label('Tagline / Eyebrow')
                             ->maxLength(255)
                             ->helperText('Dòng chữ nhỏ phong cách nằm phía trên tiêu đề chính (ví dụ: "BỘ SƯU TẬP MÙA HÈ 2026").'),
 
-                        Forms\Components\Textarea::make('subtitle')
+                        Textarea::make('subtitle')
                             ->label('Phụ đề / Mô tả ngắn')
                             ->rows(3)
                             ->maxLength(500)
                             ->columnSpanFull()
                             ->helperText('Đoạn văn ngắn mô tả thêm hoặc kêu gọi hành động.'),
 
-                        Forms\Components\FileUpload::make('image')
+                        FileUpload::make('image')
                             ->label('Hình ảnh banner')
                             ->image()
                             ->disk('public')
@@ -62,20 +79,20 @@ class BannerResource extends Resource
                             ->columnSpanFull()
                             ->helperText('Tải lên ảnh chất lượng cao (tối đa 10MB). Khuyến nghị tỷ lệ 16:9 hoặc theo vị trí hiển thị.'),
 
-                        Forms\Components\Grid::make(2)->schema([
-                            Forms\Components\TextInput::make('link')
+                        Grid::make(2)->schema([
+                            TextInput::make('link')
                                 ->label('Đường dẫn liên kết (URL)')
                                 ->maxLength(255)
                                 ->helperText('Link chuyển hướng khi click banner (vd: /products hoặc https://...).'),
 
-                            Forms\Components\TextInput::make('cta_text')
+                            TextInput::make('cta_text')
                                 ->label('Chữ nút bấm (CTA Text)')
                                 ->default('Khám Phá Ngay')
                                 ->maxLength(255)
                                 ->helperText('Nội dung hiển thị trên nút bấm (mặc định: "Khám Phá Ngay").'),
                         ]),
 
-                        Forms\Components\Toggle::make('open_in_new_tab')
+                        Toggle::make('open_in_new_tab')
                             ->label('Mở liên kết trong tab mới (_blank)')
                             ->default(false)
                             ->helperText('Bật nếu muốn mở liên kết ở trang mới khi người dùng click.'),
@@ -83,9 +100,9 @@ class BannerResource extends Resource
                 ])->columnSpan(['lg' => 2]),
 
                 // SIDEBAR THIẾT LẬP (Chiếm 1/3 bề ngang)
-                Forms\Components\Group::make()->schema([
-                    Forms\Components\Section::make('Phân Loại & Trạng Thái')->schema([
-                        Forms\Components\Select::make('position')
+                Group::make()->schema([
+                    Section::make('Phân Loại & Trạng Thái')->schema([
+                        Select::make('position')
                             ->label('Vị trí hiển thị')
                             ->options(Banner::POSITIONS)
                             ->default('hero_slider')
@@ -93,7 +110,7 @@ class BannerResource extends Resource
                             ->searchable()
                             ->helperText('Chọn khu vực hiển thị banner.'),
 
-                        Forms\Components\Select::make('status')
+                        Select::make('status')
                             ->label('Trạng thái')
                             ->options([
                                 'active' => 'Active (Hoạt động)',
@@ -102,7 +119,7 @@ class BannerResource extends Resource
                             ->default('active')
                             ->required(),
 
-                        Forms\Components\TextInput::make('sort_order')
+                        TextInput::make('sort_order')
                             ->label('Thứ tự sắp xếp')
                             ->numeric()
                             ->default(0)
@@ -110,18 +127,18 @@ class BannerResource extends Resource
                             ->helperText('Số nhỏ hơn sẽ hiển thị trước (hoặc kéo thả trên danh sách).'),
                     ]),
 
-                    Forms\Components\Section::make('Lịch Hiển Thị Tự Động')->schema([
-                        Forms\Components\DateTimePicker::make('starts_at')
+                    Section::make('Lịch Hiển Thị Tự Động')->schema([
+                        DateTimePicker::make('starts_at')
                             ->label('Bắt đầu hiển thị')
                             ->helperText('Để trống nếu muốn hiển thị ngay.'),
 
-                        Forms\Components\DateTimePicker::make('ends_at')
+                        DateTimePicker::make('ends_at')
                             ->label('Kết thúc hiển thị')
                             ->helperText('Để trống nếu không giới hạn thời gian.'),
                     ]),
 
-                    Forms\Components\Section::make('Đo Lường & Hiệu Suất')->schema([
-                        Forms\Components\TextInput::make('clicks_count')
+                    Section::make('Đo Lường & Hiệu Suất')->schema([
+                        TextInput::make('clicks_count')
                             ->label('Tổng lượt click')
                             ->numeric()
                             ->disabled()
@@ -139,7 +156,7 @@ class BannerResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('image')
+                ImageColumn::make('image')
                     ->label('Ảnh')
                     ->disk('public')
                     ->height(45)
@@ -147,14 +164,14 @@ class BannerResource extends Resource
                     ->extraImgAttributes(['class' => 'object-cover rounded shadow-sm'])
                     ->placeholder('—'),
 
-                Tables\Columns\TextColumn::make('title')
+                TextColumn::make('title')
                     ->label('Tiêu đề banner')
                     ->searchable()
                     ->sortable()
                     ->wrap()
                     ->description(fn (Banner $record): ?string => $record->eyebrow ?: ($record->subtitle ? Str::limit($record->subtitle, 45) : null)),
 
-                Tables\Columns\TextColumn::make('position')
+                TextColumn::make('position')
                     ->label('Vị trí')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
@@ -178,7 +195,7 @@ class BannerResource extends Resource
                     ->sortable()
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('clicks_count')
+                TextColumn::make('clicks_count')
                     ->label('Lượt click')
                     ->numeric()
                     ->sortable()
@@ -187,7 +204,7 @@ class BannerResource extends Resource
                     ->color('gray')
                     ->alignCenter(),
 
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Trạng thái')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -202,19 +219,19 @@ class BannerResource extends Resource
                     })
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('starts_at')
+                TextColumn::make('starts_at')
                     ->label('Bắt đầu')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                Tables\Columns\TextColumn::make('ends_at')
+                TextColumn::make('ends_at')
                     ->label('Kết thúc')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                Tables\Columns\TextColumn::make('sort_order')
+                TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
                     ->sortable()
@@ -223,31 +240,31 @@ class BannerResource extends Resource
             ->defaultSort('sort_order', 'asc')
             ->reorderable('sort_order')
             ->filters([
-                Tables\Filters\SelectFilter::make('position')
+                SelectFilter::make('position')
                     ->label('Vị trí')
                     ->options(Banner::POSITIONS),
 
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->label('Trạng thái')
                     ->options([
                         'active' => 'Hoạt động',
                         'inactive' => 'Tạm ẩn',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('preview')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('preview')
                     ->label('Xem liên kết')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (Banner $record): string => $record->link ?: '#')
                     ->openUrlInNewTab()
                     ->color('gray')
                     ->visible(fn (Banner $record): bool => filled($record->link)),
-                Tables\Actions\DeleteAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -262,9 +279,9 @@ class BannerResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListBanners::route('/'),
-            'create' => Pages\CreateBanner::route('/create'),
-            'edit' => Pages\EditBanner::route('/{record}/edit'),
+            'index' => ListBanners::route('/'),
+            'create' => CreateBanner::route('/create'),
+            'edit' => EditBanner::route('/{record}/edit'),
         ];
     }
 }

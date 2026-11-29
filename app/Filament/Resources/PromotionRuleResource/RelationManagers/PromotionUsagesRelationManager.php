@@ -4,10 +4,14 @@ namespace App\Filament\Resources\PromotionRuleResource\RelationManagers;
 
 use App\Filament\Resources\OrderResource;
 use App\Models\PromotionUsage;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -35,18 +39,18 @@ class PromotionUsagesRelationManager extends RelationManager
         return true;
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('email')
+        return $schema
+            ->components([
+                TextInput::make('email')
                     ->label('Email áp dụng')
                     ->disabled(),
-                Forms\Components\TextInput::make('discount_amount')
+                TextInput::make('discount_amount')
                     ->label('Số tiền chiết khấu (₫)')
                     ->numeric()
                     ->disabled(),
-                Forms\Components\DateTimePicker::make('created_at')
+                DateTimePicker::make('created_at')
                     ->label('Thời gian ghi nhận')
                     ->disabled(),
             ]);
@@ -93,7 +97,7 @@ class PromotionUsagesRelationManager extends RelationManager
                     ->color('success')
                     ->weight('bold')
                     ->summarize([
-                        Tables\Columns\Summarizers\Sum::make()
+                        Sum::make()
                             ->formatStateUsing(fn ($state): string => number_format((float) $state, 0, ',', '.').'₫')
                             ->label('Tổng giá trị đã giảm'),
                     ]),
@@ -106,8 +110,8 @@ class PromotionUsagesRelationManager extends RelationManager
             ->filters([
                 Filter::make('created_at')
                     ->form([
-                        Forms\Components\DatePicker::make('used_from')->label('Từ ngày'),
-                        Forms\Components\DatePicker::make('used_until')->label('Đến ngày'),
+                        DatePicker::make('used_from')->label('Từ ngày'),
+                        DatePicker::make('used_until')->label('Đến ngày'),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -141,27 +145,27 @@ class PromotionUsagesRelationManager extends RelationManager
             ->headerActions([
                 // Intentionally empty: No create action on immutable audit log
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->modalHeading('Chi tiết giao dịch áp dụng khuyến mãi')
-                    ->form([
-                        Forms\Components\Grid::make(2)->schema([
-                            Forms\Components\TextInput::make('order.order_number')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            TextInput::make('order.order_number')
                                 ->label('Mã đơn hàng'),
-                            Forms\Components\TextInput::make('email')
+                            TextInput::make('email')
                                 ->label('Email người dùng'),
-                            Forms\Components\TextInput::make('customer.name')
+                            TextInput::make('customer.name')
                                 ->label('Tên khách hàng')
                                 ->default(fn (PromotionUsage $record): string => $record->customer_name ?? 'Khách vãng lai'),
-                            Forms\Components\TextInput::make('discount_amount')
+                            TextInput::make('discount_amount')
                                 ->label('Số tiền giảm')
                                 ->formatStateUsing(fn ($state): string => number_format((float) $state, 0, ',', '.').'₫'),
-                            Forms\Components\DateTimePicker::make('created_at')
+                            DateTimePicker::make('created_at')
                                 ->label('Thời gian ghi nhận'),
                         ]),
                     ]),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Intentionally empty: No bulk deletion on immutable audit log
             ]);
     }

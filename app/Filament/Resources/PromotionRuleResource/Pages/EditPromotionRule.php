@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\PromotionRuleResource\Pages;
 
 use App\Filament\Resources\PromotionRuleResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
@@ -14,7 +14,7 @@ class EditPromotionRule extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Xóa quy tắc'),
         ];
     }

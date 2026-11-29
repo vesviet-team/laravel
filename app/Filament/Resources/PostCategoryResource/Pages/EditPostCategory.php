@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\PostCategoryResource\Pages;
 
 use App\Filament\Resources\PostCategoryResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditPostCategory extends EditRecord
@@ -13,7 +13,7 @@ class EditPostCategory extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

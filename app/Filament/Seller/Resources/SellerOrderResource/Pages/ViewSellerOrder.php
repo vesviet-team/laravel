@@ -3,7 +3,7 @@
 namespace App\Filament\Seller\Resources\SellerOrderResource\Pages;
 
 use App\Filament\Seller\Resources\SellerOrderResource;
-use Filament\Actions;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewSellerOrder extends ViewRecord
@@ -13,7 +13,7 @@ class ViewSellerOrder extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
+            EditAction::make(),
         ];
     }
 }

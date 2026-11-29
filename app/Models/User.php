@@ -16,6 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Spatie\Permission\Traits\HasRoles;
+use Throwable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -58,7 +59,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
     {
         try {
             return $panel->getId();
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return null;
         }
     }

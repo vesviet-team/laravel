@@ -2,12 +2,28 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\LandingPageResource\Pages;
+use App\Filament\Resources\LandingPageResource\Pages\CreateLandingPage;
+use App\Filament\Resources\LandingPageResource\Pages\EditLandingPage;
+use App\Filament\Resources\LandingPageResource\Pages\ListLandingPages;
 use App\Models\LandingPage;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -15,69 +31,69 @@ class LandingPageResource extends Resource
 {
     protected static ?string $model = LandingPage::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Marketing';
+    protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
     protected static ?int $navigationSort = 2;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('Tabs')
+        return $schema
+            ->components([
+                Tabs::make('Tabs')
                     ->tabs([
-                        Forms\Components\Tabs\Tab::make('General')
+                        Tab::make('General')
                             ->schema([
-                                Forms\Components\TextInput::make('title')
+                                TextInput::make('title')
                                     ->required()
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
-                                Forms\Components\TextInput::make('slug')
+                                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
+                                TextInput::make('slug')
                                     ->required()
                                     ->unique(ignoreRecord: true)
                                     ->notIn(['admin', 'cart', 'checkout', 'login', 'register', 'api', 'products', 'about', 'contact', 'track-order', 'account', 'newsletter', 'wishlist', 'order-tracking', 'password'])
                                     ->validationMessages([
                                         'not_in' => 'Slug này trùng với đường dẫn hệ thống đã được đặt trước.',
                                     ]),
-                                Forms\Components\Select::make('product_id')
+                                Select::make('product_id')
                                     ->relationship('product', 'name')
                                     ->searchable()
                                     ->preload(),
-                                Forms\Components\Toggle::make('is_active')
+                                Toggle::make('is_active')
                                     ->default(true),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Content')
+                        Tab::make('Content')
                             ->schema([
-                                Forms\Components\RichEditor::make('content')->columnSpanFull(),
-                                Forms\Components\Repeater::make('features_json')
+                                RichEditor::make('content')->columnSpanFull(),
+                                Repeater::make('features_json')
                                     ->schema([
-                                        Forms\Components\TextInput::make('text')->required(),
+                                        TextInput::make('text')->required(),
                                     ])
                                     ->columnSpanFull(),
-                                Forms\Components\Repeater::make('combo_rules_json')
+                                Repeater::make('combo_rules_json')
                                     ->schema([
-                                        Forms\Components\TextInput::make('id')->required(),
-                                        Forms\Components\TextInput::make('name')->required(),
-                                        Forms\Components\TextInput::make('price')->numeric()->required(),
+                                        TextInput::make('id')->required(),
+                                        TextInput::make('name')->required(),
+                                        TextInput::make('price')->numeric()->required(),
                                     ])
                                     ->columns(3)
                                     ->columnSpanFull(),
                             ]),
-                        Forms\Components\Tabs\Tab::make('SEO & Tracking')
+                        Tab::make('SEO & Tracking')
                             ->schema([
-                                Forms\Components\TextInput::make('seo_title'),
-                                Forms\Components\Textarea::make('seo_description'),
-                                Forms\Components\TextInput::make('facebook_pixel_id'),
-                                Forms\Components\TextInput::make('tiktok_pixel_id'),
+                                TextInput::make('seo_title'),
+                                Textarea::make('seo_description'),
+                                TextInput::make('facebook_pixel_id'),
+                                TextInput::make('tiktok_pixel_id'),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Extras')
+                        Tab::make('Extras')
                             ->schema([
-                                Forms\Components\DateTimePicker::make('urgency_end_time'),
-                                Forms\Components\TextInput::make('urgency_fake_views')->numeric(),
-                                Forms\Components\TextInput::make('header_logo_url')->url(),
-                                Forms\Components\TextInput::make('header_cta_text'),
-                                Forms\Components\Textarea::make('footer_content')->columnSpanFull(),
+                                DateTimePicker::make('urgency_end_time'),
+                                TextInput::make('urgency_fake_views')->numeric(),
+                                TextInput::make('header_logo_url')->url(),
+                                TextInput::make('header_cta_text'),
+                                Textarea::make('footer_content')->columnSpanFull(),
                             ]),
                     ])->columnSpanFull(),
             ]);
@@ -87,21 +103,21 @@ class LandingPageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->searchable(),
-                Tables\Columns\TextColumn::make('slug')->searchable(),
-                Tables\Columns\IconColumn::make('is_active')->boolean(),
-                Tables\Columns\TextColumn::make('product.name')->sortable(),
-                Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('title')->searchable(),
+                TextColumn::make('slug')->searchable(),
+                IconColumn::make('is_active')->boolean(),
+                TextColumn::make('product.name')->sortable(),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('is_active'),
+                TernaryFilter::make('is_active'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -116,9 +132,9 @@ class LandingPageResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListLandingPages::route('/'),
-            'create' => Pages\CreateLandingPage::route('/create'),
-            'edit' => Pages\EditLandingPage::route('/{record}/edit'),
+            'index' => ListLandingPages::route('/'),
+            'create' => CreateLandingPage::route('/create'),
+            'edit' => EditLandingPage::route('/{record}/edit'),
         ];
     }
 }

@@ -2,10 +2,14 @@
 
 namespace App\Filament\Resources\CustomerResource\RelationManagers;
 
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -19,38 +23,38 @@ class AuditLogsRelationManager extends RelationManager
 
     protected static ?string $pluralModelLabel = 'nhật ký hoạt động';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('action')
+        return $schema->components([
+            TextInput::make('action')
                 ->label('Hành động')
                 ->disabled(),
 
-            Forms\Components\TextInput::make('description')
+            TextInput::make('description')
                 ->label('Mô tả')
                 ->disabled(),
 
-            Forms\Components\KeyValue::make('old_values')
+            KeyValue::make('old_values')
                 ->label('Giá trị cũ')
                 ->disabled()
                 ->keyLabel('Trường')
                 ->valueLabel('Giá trị'),
 
-            Forms\Components\KeyValue::make('new_values')
+            KeyValue::make('new_values')
                 ->label('Giá trị mới')
                 ->disabled()
                 ->keyLabel('Trường')
                 ->valueLabel('Giá trị'),
 
-            Forms\Components\TextInput::make('ip_address')
+            TextInput::make('ip_address')
                 ->label('Địa chỉ IP')
                 ->disabled(),
 
-            Forms\Components\TextInput::make('user_agent')
+            TextInput::make('user_agent')
                 ->label('User Agent')
                 ->disabled(),
 
-            Forms\Components\DateTimePicker::make('created_at')
+            DateTimePicker::make('created_at')
                 ->label('Thời gian')
                 ->disabled(),
         ]);
@@ -61,7 +65,7 @@ class AuditLogsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('action')
             ->columns([
-                Tables\Columns\TextColumn::make('action')
+                TextColumn::make('action')
                     ->label('Hành động')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -74,18 +78,18 @@ class AuditLogsRelationManager extends RelationManager
                     ->formatStateUsing(fn (string $state): string => Str::ucfirst(str_replace('_', ' ', $state)))
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('description')
+                TextColumn::make('description')
                     ->label('Mô tả')
                     ->limit(50)
                     ->wrap(),
 
-                Tables\Columns\TextColumn::make('ip_address')
+                TextColumn::make('ip_address')
                     ->label('IP')
                     ->copyable()
                     ->copyMessage('Đã sao chép IP')
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Thời gian')
                     ->dateTime('d/m/Y H:i:s')
                     ->sortable()
@@ -93,7 +97,7 @@ class AuditLogsRelationManager extends RelationManager
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\SelectFilter::make('action')
+                SelectFilter::make('action')
                     ->options([
                         'login' => 'Đăng Nhập',
                         'logout' => 'Đăng Xuất',
@@ -109,10 +113,10 @@ class AuditLogsRelationManager extends RelationManager
                     ])
                     ->label('Hành động'),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
+            ->recordActions([
+                ViewAction::make(),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public function isReadOnly(): bool

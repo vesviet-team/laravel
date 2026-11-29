@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Throwable;
 
 class AccountController extends Controller
 {
@@ -91,7 +92,7 @@ class AccountController extends Controller
             $cancelOrderAction->execute($order);
 
             return back()->with('success', 'Đơn hàng #'.$order->order_number.' đã được hủy thành công.');
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return back()->with('error', 'Không thể hủy đơn hàng: '.$e->getMessage());
         }
     }
