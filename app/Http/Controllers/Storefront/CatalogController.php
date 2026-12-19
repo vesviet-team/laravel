@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CatalogController extends Controller
 {
@@ -154,6 +156,18 @@ class CatalogController extends Controller
             'top_rated' => 'Đánh giá cao nhất',
         ];
 
+        // Header banner (position = catalog_header)
+        class_exists(Banner::class);
+        $catalogHeaderBanner = Cache::remember(
+            'catalog_header_banner',
+            3600,
+            fn () => Banner::active()->position(Banner::POSITION_CATALOG_HEADER)->ordered()->first()
+        );
+        if ($catalogHeaderBanner instanceof \__PHP_Incomplete_Class) {
+            Cache::forget('catalog_header_banner');
+            $catalogHeaderBanner = Banner::active()->position(Banner::POSITION_CATALOG_HEADER)->ordered()->first();
+        }
+
         return view('storefront.products.index', compact(
             'products',
             'categories',
@@ -172,6 +186,7 @@ class CatalogController extends Controller
             'attributes',
             'perPage',
             'activeFiltersCount',
+            'catalogHeaderBanner',
         ));
     }
 

@@ -394,6 +394,34 @@
         {{-- SIDEBAR COLUMN (4 Cols, Sticky) --}}
         <aside class="lg:col-span-4 space-y-8 sticky top-24">
 
+            {{-- 0. Sidebar Banner (position = blog_sidebar) --}}
+            @if($blogSidebarBanner)
+                <div class="relative overflow-hidden border border-border-subtle group shadow-sm">
+                    <a href="{{ route('banner.click', $blogSidebarBanner->id) }}"
+                       target="{{ $blogSidebarBanner->open_in_new_tab ? '_blank' : '_self' }}"
+                       @if($blogSidebarBanner->open_in_new_tab) rel="noopener noreferrer" @endif
+                       class="block relative">
+                        @if($blogSidebarBanner->image_url)
+                            <img src="{{ $blogSidebarBanner->image_url }}"
+                                 alt="{{ $blogSidebarBanner->title }}"
+                                 class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-black/10"></div>
+                        @else
+                            <div class="w-full h-44 bg-primary-dark"></div>
+                        @endif
+                        <div class="absolute inset-x-0 bottom-0 p-4">
+                            @if($blogSidebarBanner->eyebrow)
+                                <p class="text-[9px] font-semibold tracking-[0.2em] uppercase text-white/75 mb-1">{{ $blogSidebarBanner->eyebrow }}</p>
+                            @endif
+                            <h3 class="text-sm font-medium text-white leading-snug mb-1">{{ $blogSidebarBanner->title }}</h3>
+                            @if($blogSidebarBanner->cta_text)
+                                <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white underline">{{ $blogSidebarBanner->cta_text }} &rarr;</span>
+                            @endif
+                        </div>
+                    </a>
+                </div>
+            @endif
+
             {{-- 1. Desktop Table of Contents --}}
             @if(!empty($toc))
                 <div class="hidden lg:block bg-white border border-border-subtle p-6 shadow-sm">

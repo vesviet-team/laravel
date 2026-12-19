@@ -29,6 +29,39 @@
             </p>
         </div>
 
+        {{-- ── Catalog Header Banner (position = catalog_header) ── --}}
+        @if($catalogHeaderBanner)
+            <div class="mb-10 relative overflow-hidden border border-border-subtle group">
+                <a href="{{ route('banner.click', $catalogHeaderBanner->id) }}"
+                   target="{{ $catalogHeaderBanner->open_in_new_tab ? '_blank' : '_self' }}"
+                   @if($catalogHeaderBanner->open_in_new_tab) rel="noopener noreferrer" @endif
+                   class="block relative min-h-[220px] md:min-h-[300px] flex items-center">
+                    @if($catalogHeaderBanner->image_url)
+                        <img src="{{ $catalogHeaderBanner->image_url }}"
+                             alt="{{ $catalogHeaderBanner->title }}"
+                             class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent"></div>
+                    @else
+                        <div class="absolute inset-0 bg-gradient-to-r from-primary-dark to-[#3a3a3a]"></div>
+                    @endif
+                    <div class="relative z-10 p-6 md:p-12 max-w-2xl">
+                        @if($catalogHeaderBanner->eyebrow)
+                            <p class="text-[10px] font-semibold tracking-[0.25em] uppercase text-white/80 mb-2">{{ $catalogHeaderBanner->eyebrow }}</p>
+                        @endif
+                        <h2 class="text-2xl md:text-4xl font-light text-white leading-tight mb-3">{{ $catalogHeaderBanner->title }}</h2>
+                        @if($catalogHeaderBanner->subtitle)
+                            <p class="text-sm text-white/80 font-light mb-5 max-w-xl">{{ $catalogHeaderBanner->subtitle }}</p>
+                        @endif
+                        @if($catalogHeaderBanner->cta_text)
+                            <span class="inline-block px-6 py-3 bg-white text-primary-dark text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-white/90 transition-colors">
+                                {{ $catalogHeaderBanner->cta_text }} &rarr;
+                            </span>
+                        @endif
+                    </div>
+                </a>
+            </div>
+        @endif
+
         {{-- ── Search & Filter Controls Bar ── --}}
         <div class="mb-8 space-y-6">
             

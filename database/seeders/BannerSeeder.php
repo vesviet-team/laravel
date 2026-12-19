@@ -123,6 +123,57 @@ class BannerSeeder extends Seeder
                 'ends_at' => null,
                 'clicks_count' => 0,
             ],
+
+            // ── 4. Thông Báo Header (top_announcement) ─────────────────────────
+            [
+                'position' => Banner::POSITION_TOP_ANNOUNCEMENT,
+                'title' => 'Miễn phí giao hàng toàn quốc cho đơn từ 500.000₫',
+                'eyebrow' => 'DEMO · MYSHOP',
+                'subtitle' => 'Bộ sưu tập nội thất Bắc Âu 2026 — dữ liệu mẫu trưng bày',
+                'cta_text' => 'Xem Ngay',
+                'link' => '/products',
+                'image' => null,
+                'open_in_new_tab' => false,
+                'sort_order' => 1,
+                'status' => 'active',
+                'starts_at' => null,
+                'ends_at' => null,
+                'clicks_count' => 0,
+            ],
+
+            // ── 5. Header Catalog (catalog_header) ─────────────────────────────
+            [
+                'position' => Banner::POSITION_CATALOG_HEADER,
+                'title' => 'Bộ Sưu Tập Nội Thất Bắc Âu',
+                'eyebrow' => 'SCANDINAVIAN COLLECTION',
+                'subtitle' => 'Hơn 200 thiết kế tối giản, ấm cúng cho không gian sống hiện đại.',
+                'cta_text' => 'Khám Phá Nội Thất',
+                'link' => '/products?sort=featured',
+                'image' => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1600&auto=format&fit=crop&q=80',
+                'open_in_new_tab' => false,
+                'sort_order' => 1,
+                'status' => 'active',
+                'starts_at' => null,
+                'ends_at' => null,
+                'clicks_count' => 0,
+            ],
+
+            // ── 6. Blog Sidebar (blog_sidebar) ─────────────────────────────────
+            [
+                'position' => Banner::POSITION_BLOG_SIDEBAR,
+                'title' => 'Cẩm Nang Nội Thất Bắc Âu',
+                'eyebrow' => 'EDITORIAL',
+                'subtitle' => 'Xu hướng thiết kế, bảo quản và bài trí không gian sống tối giản.',
+                'cta_text' => 'Đọc Blog',
+                'link' => '/blog',
+                'image' => 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=800&auto=format&fit=crop&q=80',
+                'open_in_new_tab' => false,
+                'sort_order' => 1,
+                'status' => 'active',
+                'starts_at' => null,
+                'ends_at' => null,
+                'clicks_count' => 0,
+            ],
         ];
 
         foreach ($banners as $b) {

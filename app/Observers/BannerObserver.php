@@ -11,6 +11,8 @@ class BannerObserver
     {
         Cache::forget('home_banners');
         Cache::forget('top_announcement_banner');
+        Cache::forget('catalog_header_banner');
+        Cache::forget('blog_sidebar_banner');
     }
 
     /**

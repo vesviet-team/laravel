@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banner;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Services\ShortcodeService;
 use App\Services\TocService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class BlogController extends Controller
 {
@@ -64,6 +66,18 @@ class BlogController extends Controller
 
         $relatedPosts = $post->getRelatedPosts(3);
 
-        return view('storefront.blog.show', compact('post', 'toc', 'anchoredBody', 'relatedPosts'));
+        // Sidebar banner (position = blog_sidebar)
+        class_exists(Banner::class);
+        $blogSidebarBanner = Cache::remember(
+            'blog_sidebar_banner',
+            3600,
+            fn () => Banner::active()->position(Banner::POSITION_BLOG_SIDEBAR)->ordered()->first()
+        );
+        if ($blogSidebarBanner instanceof \__PHP_Incomplete_Class) {
+            Cache::forget('blog_sidebar_banner');
+            $blogSidebarBanner = Banner::active()->position(Banner::POSITION_BLOG_SIDEBAR)->ordered()->first();
+        }
+
+        return view('storefront.blog.show', compact('post', 'toc', 'anchoredBody', 'relatedPosts', 'blogSidebarBanner'));
     }
 }
