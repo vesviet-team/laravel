@@ -279,11 +279,12 @@ class PostResource extends Resource
                     ->relationship('category', 'name'),
 
                 SelectFilter::make('status')
+                    ->label('Trạng thái')
                     ->options([
-                        'draft' => 'Draft',
-                        'published' => 'Published',
-                        'scheduled' => 'Scheduled',
-                        'archived' => 'Archived',
+                        'draft' => 'Bản nháp',
+                        'published' => 'Đã xuất bản',
+                        'scheduled' => 'Hẹn giờ',
+                        'archived' => 'Lưu trữ',
                     ]),
 
                 TernaryFilter::make('is_featured')

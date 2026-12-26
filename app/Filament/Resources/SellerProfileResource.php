@@ -28,7 +28,7 @@ class SellerProfileResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-storefront';
 
-    protected static ?string $navigationLabel = 'Cửa hàng (Sellers)';
+    protected static ?string $navigationLabel = 'Cửa hàng';
 
     protected static ?string $modelLabel = 'Cửa hàng';
 

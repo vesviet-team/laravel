@@ -9,6 +9,7 @@ use App\Filament\Resources\CustomerResource\Pages\ViewCustomer;
 use App\Filament\Resources\NewsletterSubscriberResource\Pages\ListNewsletterSubscribers;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
+use App\Filament\Resources\SellerProfileResource;
 use App\Filament\Resources\SellerProfileResource\Pages\CreateSellerProfile;
 use App\Filament\Resources\SellerProfileResource\Pages\EditSellerProfile;
 use App\Filament\Resources\SellerProfileResource\Pages\ListSellerProfiles;
@@ -25,6 +26,7 @@ use App\Models\SellerProfile;
 use App\Models\User;
 use App\Policies\SellerProfilePolicy;
 use App\Policies\UserPolicy;
+use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -327,4 +329,80 @@ test('admin dashboard widgets render cleanly for super_admin', function () {
     Livewire::test(RevenueChart::class)->assertSuccessful();
     Livewire::test(LatestOrders::class)->assertSuccessful();
     Livewire::test(TopSellingProducts::class)->assertSuccessful();
+});
+
+// ── Navigation, Localization, CSS & External Media Preview ─────────────────
+
+test('shield roles are grouped under Hệ thống and seller label is Vietnamese', function () {
+    expect(RoleResource::getNavigationGroup())->toBe('Hệ thống');
+    expect(SellerProfileResource::getNavigationLabel())->toBe('Cửa hàng');
+});
+
+test('missing filament v5 vietnamese translation keys resolve without raw namespaces', function () {
+    config([
+        'app.locale' => 'vi',
+        'app.fallback_locale' => 'vi',
+    ]);
+    app()->setLocale('vi');
+
+    $keys = [
+        'filament-panels::layout.topbar.label',
+        'filament-widgets::chart.filter.label',
+        'filament::components/copyable.label',
+        'filament-tables::table.loading',
+        'filament-forms::components.select.search_label',
+        'filament-schemas::components.callout.statuses.info',
+    ];
+
+    foreach ($keys as $key) {
+        $translated = __($key);
+        expect($translated)->not->toBe($key)
+            ->and($translated)->not->toContain('::');
+    }
+});
+
+test('product edit renders external image preview and preserves external image_path and gallery on save', function () {
+    $admin = User::factory()->superAdmin()->create();
+    $this->actingAs($admin);
+
+    $cat = Category::create(['name' => 'Lighting Ext', 'slug' => 'lighting-ext-test']);
+    $product = Product::create([
+        'category_id' => $cat->id,
+        'name' => 'External Media Lamp',
+        'slug' => 'external-media-lamp-test',
+        'sku' => 'LMP-EXT-1',
+        'image_path' => 'https://example.com/main.jpg',
+        'price' => 750000,
+        'stock' => 5,
+        'status' => 'published',
+        'attributes_json' => [
+            'gallery' => ['https://example.com/g1.jpg', 'https://example.com/g2.jpg'],
+            'material' => 'Brass',
+        ],
+    ]);
+
+    Livewire::test(EditProduct::class, ['record' => $product->getKey()])
+        ->assertSuccessful()
+        ->assertSee('Ảnh đại diện hiện tại (URL ngoài)')
+        ->assertSee('Bộ sưu tập ảnh hiện tại từ URL ngoài (2 ảnh)')
+        ->fillForm([
+            'name' => 'External Media Lamp Updated',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $fresh = $product->fresh();
+    expect($fresh->name)->toBe('External Media Lamp Updated');
+    expect($fresh->image_path)->toBe('https://example.com/main.jpg');
+    expect($fresh->attributes_json['gallery'])->toBe([
+        'https://example.com/g1.jpg',
+        'https://example.com/g2.jpg',
+    ]);
+});
+
+test('admin login page injects breakpoint-lg and vendor-prefixed select appearance fix', function () {
+    $this->get('/admin/login')
+        ->assertSuccessful()
+        ->assertSee('--breakpoint-lg:64rem', escape: false)
+        ->assertSee('-webkit-appearance:none !important', escape: false);
 });

@@ -49,34 +49,60 @@ class OrderResource extends Resource
         return $schema
             ->components([
                 Group::make()->schema([
-                    Section::make('Order Information')->schema([
-                        TextInput::make('order_number')->disabled(),
+                    Section::make('Thông tin đơn hàng')->schema([
+                        TextInput::make('order_number')
+                            ->label('Mã đơn hàng')
+                            ->disabled(),
                         Placeholder::make('status_label')
-                            ->label('Status')
+                            ->label('Trạng thái')
                             ->content(fn (?Order $record) => $record?->status instanceof OrderStatus ? $record->status->label() : ($record?->status ? OrderStatus::tryFrom($record->status)?->label() : 'N/A')),
                         Select::make('payment_method')
+                            ->label('Phương thức thanh toán')
                             ->options([
-                                'cod' => 'Cash on Delivery',
+                                'cod' => 'Thanh toán khi nhận hàng (COD)',
                                 'banking' => 'Chuyển khoản ngân hàng (VietQR)',
                                 'vietqr' => 'VietQR',
                             ])
                             ->disabled(),
-                        TextInput::make('payment_status')->disabled(),
-                        TextInput::make('payment_transaction_id')->disabled(),
-                        DateTimePicker::make('paid_at')->disabled(),
-                        DateTimePicker::make('payment_expires_at')->disabled(),
-                        TextInput::make('utm_source')->disabled(),
+                        TextInput::make('payment_status')
+                            ->label('Trạng thái thanh toán')
+                            ->disabled(),
+                        TextInput::make('payment_transaction_id')
+                            ->label('Mã giao dịch')
+                            ->disabled(),
+                        DateTimePicker::make('paid_at')
+                            ->label('Thời điểm thanh toán')
+                            ->disabled(),
+                        DateTimePicker::make('payment_expires_at')
+                            ->label('Hạn thanh toán')
+                            ->disabled(),
+                        TextInput::make('utm_source')
+                            ->label('Nguồn UTM')
+                            ->disabled(),
                     ])->columns(2),
 
-                    Section::make('Order Items')->schema([
+                    Section::make('Sản phẩm trong đơn')->schema([
                         Repeater::make('items')
+                            ->label('Danh sách sản phẩm')
                             ->relationship('items')
                             ->schema([
-                                TextInput::make('product_name')->disabled(),
-                                TextInput::make('variant_name')->disabled(),
-                                TextInput::make('sku')->disabled(),
-                                TextInput::make('price_at_purchase')->numeric()->disabled(),
-                                TextInput::make('quantity')->numeric()->disabled(),
+                                TextInput::make('product_name')
+                                    ->label('Tên sản phẩm')
+                                    ->disabled(),
+                                TextInput::make('variant_name')
+                                    ->label('Phân loại')
+                                    ->disabled(),
+                                TextInput::make('sku')
+                                    ->label('SKU')
+                                    ->disabled(),
+                                TextInput::make('price_at_purchase')
+                                    ->label('Đơn giá')
+                                    ->numeric()
+                                    ->disabled(),
+                                TextInput::make('quantity')
+                                    ->label('Số lượng')
+                                    ->numeric()
+                                    ->disabled(),
                             ])
                             ->columns(5)
                             ->disableItemCreation()
@@ -86,22 +112,55 @@ class OrderResource extends Resource
                 ])->columnSpan(['lg' => 2]),
 
                 Group::make()->schema([
-                    Section::make('Customer Details')->schema([
-                        TextInput::make('customer_name')->disabled(),
-                        TextInput::make('phone')->disabled(),
-                        TextInput::make('email')->email()->disabled(),
-                        TextInput::make('address')->disabled(),
-                        TextInput::make('city')->disabled(),
-                        TextInput::make('district')->disabled(),
-                        TextInput::make('ward')->disabled(),
-                        Textarea::make('notes')->disabled(),
+                    Section::make('Thông tin khách hàng')->schema([
+                        TextInput::make('customer_name')
+                            ->label('Tên khách hàng')
+                            ->disabled(),
+                        TextInput::make('phone')
+                            ->label('Số điện thoại')
+                            ->disabled(),
+                        TextInput::make('email')
+                            ->label('Email')
+                            ->email()
+                            ->disabled(),
+                        TextInput::make('address')
+                            ->label('Địa chỉ')
+                            ->disabled(),
+                        TextInput::make('city')
+                            ->label('Tỉnh / Thành phố')
+                            ->disabled(),
+                        TextInput::make('district')
+                            ->label('Quận / Huyện')
+                            ->disabled(),
+                        TextInput::make('ward')
+                            ->label('Phường / Xã')
+                            ->disabled(),
+                        Textarea::make('notes')
+                            ->label('Ghi chú')
+                            ->disabled(),
                     ]),
 
-                    Section::make('Financials')->schema([
-                        TextInput::make('subtotal')->numeric()->disabled()->suffix('₫'),
-                        TextInput::make('discount_amount')->numeric()->disabled()->suffix('₫'),
-                        TextInput::make('shipping_fee')->numeric()->disabled()->suffix('₫'),
-                        TextInput::make('total_amount')->numeric()->disabled()->suffix('₫'),
+                    Section::make('Tổng hợp tài chính')->schema([
+                        TextInput::make('subtotal')
+                            ->label('Tạm tính')
+                            ->numeric()
+                            ->disabled()
+                            ->suffix('₫'),
+                        TextInput::make('discount_amount')
+                            ->label('Giảm giá')
+                            ->numeric()
+                            ->disabled()
+                            ->suffix('₫'),
+                        TextInput::make('shipping_fee')
+                            ->label('Phí vận chuyển')
+                            ->numeric()
+                            ->disabled()
+                            ->suffix('₫'),
+                        TextInput::make('total_amount')
+                            ->label('Tổng thanh toán')
+                            ->numeric()
+                            ->disabled()
+                            ->suffix('₫'),
                     ]),
                 ])->columnSpan(['lg' => 1]),
             ])
@@ -112,13 +171,21 @@ class OrderResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('order_number')->searchable(),
-                TextColumn::make('customer_name')->searchable(),
-                TextColumn::make('phone')->searchable(),
+                TextColumn::make('order_number')
+                    ->label('Mã đơn hàng')
+                    ->searchable(),
+                TextColumn::make('customer_name')
+                    ->label('Khách hàng')
+                    ->searchable(),
+                TextColumn::make('phone')
+                    ->label('Số điện thoại')
+                    ->searchable(),
                 TextColumn::make('total_amount')
+                    ->label('Tổng tiền')
                     ->formatStateUsing(fn ($state) => number_format((int) $state, 0, ',', '.').'₫')
                     ->sortable(),
                 TextColumn::make('status')
+                    ->label('Trạng thái')
                     ->badge()
                     ->formatStateUsing(fn (OrderStatus $state): string => $state->label())
                     ->color(fn (OrderStatus $state): string => $state->color()),
@@ -132,10 +199,14 @@ class OrderResource extends Resource
                         'refunded' => 'info',
                         default => 'warning',
                     }),
-                TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')
+                    ->label('Ngày tạo')
+                    ->dateTime('d/m/Y H:i')
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
+                    ->label('Trạng thái đơn hàng')
                     ->options(OrderStatus::class),
                 SelectFilter::make('payment_status')
                     ->label('Trạng thái thanh toán')

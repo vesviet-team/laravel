@@ -20,9 +20,28 @@ class EditProduct extends EditRecord
         ];
     }
 
+    private function isExternalUrl(mixed $value): bool
+    {
+        return is_string($value)
+            && (str_starts_with($value, 'http://') || str_starts_with($value, 'https://') || str_starts_with($value, '//'));
+    }
+
     protected function mutateFormDataBeforeFill(array $data): array
     {
+        if ($this->isExternalUrl($data['image_path'] ?? null)) {
+            $data['image_path'] = null;
+        }
+
         $attributes = is_array($data['attributes_json'] ?? null) ? $data['attributes_json'] : [];
+
+        if (is_array($attributes['gallery'] ?? null)) {
+            $attributes['gallery'] = array_values(array_filter(
+                $attributes['gallery'],
+                fn ($item): bool => ! $this->isExternalUrl($item)
+            ));
+            $data['attributes_json'] = $attributes;
+        }
+
         $technical = [];
 
         foreach ($attributes as $key => $value) {
@@ -49,6 +68,10 @@ class EditProduct extends EditRecord
         $formAttributes = is_array($data['attributes_json'] ?? null) ? $data['attributes_json'] : [];
         $technical = is_array($data['technical_attributes'] ?? null) ? $data['technical_attributes'] : [];
 
+        if (empty($data['image_path']) && $this->isExternalUrl($record->getAttribute('image_path'))) {
+            $data['image_path'] = $record->getAttribute('image_path');
+        }
+
         $merged = [];
 
         foreach (['secondary_image', 'album'] as $preservedKey) {
@@ -60,7 +83,7 @@ class EditProduct extends EditRecord
         $existingGallery = is_array($existing['gallery'] ?? null) ? $existing['gallery'] : [];
         $preservedRemote = array_values(array_filter(
             $existingGallery,
-            fn ($item): bool => is_string($item) && (str_starts_with($item, 'http://') || str_starts_with($item, 'https://') || str_starts_with($item, '//'))
+            fn ($item): bool => $this->isExternalUrl($item)
         ));
         $uploadedGallery = array_values(array_filter((array) ($formAttributes['gallery'] ?? [])));
 

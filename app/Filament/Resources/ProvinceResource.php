@@ -43,8 +43,8 @@ class ProvinceResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name'),
-                TextInput::make('code'),
+                TextInput::make('name')->label('Tên tỉnh / thành phố'),
+                TextInput::make('code')->label('Mã tỉnh'),
             ]);
     }
 
@@ -52,8 +52,8 @@ class ProvinceResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable(),
-                TextColumn::make('code')->searchable(),
+                TextColumn::make('name')->label('Tên tỉnh / thành phố')->searchable(),
+                TextColumn::make('code')->label('Mã tỉnh')->searchable(),
             ])
             ->filters([
                 //

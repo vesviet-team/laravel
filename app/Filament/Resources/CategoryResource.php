@@ -57,13 +57,15 @@ class CategoryResource extends Resource
         return $schema
             ->components([
                 Group::make()->schema([
-                    Section::make('Category Information')->schema([
+                    Section::make('Thông tin danh mục')->schema([
                         TextInput::make('name')
+                            ->label('Tên danh mục')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
                         TextInput::make('slug')
+                            ->label('Đường dẫn (Slug)')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
@@ -73,8 +75,8 @@ class CategoryResource extends Resource
                             ->searchable()
                             ->preload()
                             ->createOptionForm([
-                                TextInput::make('name')->required(),
-                                TextInput::make('slug')->required()->unique(),
+                                TextInput::make('name')->label('Tên danh mục')->required(),
+                                TextInput::make('slug')->label('Slug')->required()->unique(),
                             ])
                             ->helperText('Để trống nếu đây là danh mục gốc (root).'),
                         TextInput::make('sort_order')
@@ -83,6 +85,7 @@ class CategoryResource extends Resource
                             ->default(0)
                             ->minValue(0),
                         MarkdownEditor::make('description')
+                            ->label('Mô tả danh mục')
                             ->columnSpanFull()
                             ->toolbarButtons([
                                 'bold', 'italic', 'strike', 'link',
@@ -90,7 +93,7 @@ class CategoryResource extends Resource
                             ]),
                     ])->columns(2),
 
-                    Section::make('Hình Ảnh')->schema([
+                    Section::make('Hình ảnh')->schema([
                         FileUpload::make('image_path')
                             ->label('Ảnh banner / thumbnail')
                             ->image()
@@ -124,7 +127,7 @@ class CategoryResource extends Resource
                             ->helperText('Từ khóa cách nhau bằng dấu phẩy.'),
                     ]),
 
-                    Section::make('Visibility')->schema([
+                    Section::make('Hiển thị')->schema([
                         Toggle::make('is_visible')
                             ->label('Hiển thị trong navigation')
                             ->default(true)
