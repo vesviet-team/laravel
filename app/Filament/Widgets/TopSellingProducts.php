@@ -34,8 +34,10 @@ class TopSellingProducts extends BaseWidget
                     ->whereHas('order', fn ($q) => $q->where('status', OrderStatus::Delivered->value))
                     ->groupBy('product_id', 'product_name')
                     ->orderByDesc('total_sold')
+                    ->orderBy('product_id')
                     ->limit(10)
             )
+            ->defaultKeySort(false)
             ->paginated(false)
             ->columns([
                 TextColumn::make('product_name')
