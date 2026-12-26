@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\OrderStatus;
+use App\Filament\Resources\CustomerResource\Pages\EditCustomer;
 use App\Filament\Resources\CustomerResource\Pages\ListCustomers;
+use App\Filament\Resources\CustomerResource\Pages\ViewCustomer;
 use App\Filament\Resources\CustomerResource\RelationManagers\AddressesRelationManager;
 use App\Filament\Resources\CustomerResource\RelationManagers\AuditLogsRelationManager;
 use App\Filament\Resources\CustomerResource\RelationManagers\ReferralsRelationManager;
@@ -34,9 +37,17 @@ class CustomerResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Orders';
+    protected static string|\UnitEnum|null $navigationGroup = 'Bán hàng';
+
+    protected static ?string $navigationLabel = 'Khách hàng';
+
+    protected static ?string $modelLabel = 'Khách hàng';
+
+    protected static ?string $pluralModelLabel = 'Khách hàng';
 
     protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema
     {
@@ -110,7 +121,7 @@ class CustomerResource extends Resource
                 TextInput::make('total_spent')
                     ->label('Tổng chi tiêu (VNĐ)')
                     ->disabled()
-                    ->numeric()
+                    ->dehydrated(false)
                     ->formatStateUsing(fn ($state) => $state ? number_format((float) $state, 0, ',', '.').'₫' : '0₫'),
             ])->columns(3),
         ]);
@@ -122,9 +133,10 @@ class CustomerResource extends Resource
             ->columns([
                 ImageColumn::make('avatar')
                     ->label('Avatar')
+                    ->disk('public')
                     ->circular()
                     ->size(40)
-                    ->defaultImageUrl(url('/images/default-avatar.png')),
+                    ->defaultImageUrl(asset('images/default-avatar.svg')),
 
                 TextColumn::make('name')
                     ->label('Họ và tên')
@@ -187,13 +199,26 @@ class CustomerResource extends Resource
 
                 TextColumn::make('membership_tier')
                     ->label('Hạng thành viên')
+                    ->state(function (Customer $record): string {
+                        $spent = (float) ($record->valid_orders_sum_total_amount ?? 0);
+
+                        if ($spent >= 20_000_000) {
+                            return 'VIP Diamond';
+                        }
+
+                        if ($spent >= 5_000_000) {
+                            return 'Thành Viên Thân Thiết';
+                        }
+
+                        return 'Thành Viên Mới';
+                    })
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'VIP Diamond' => 'warning',
                         'Thành Viên Thân Thiết' => 'success',
                         default => 'gray',
                     })
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('valid_orders_sum_total_amount', $direction)),
 
                 TextColumn::make('referral_code')
                     ->label('Mã giới thiệu')
@@ -237,7 +262,29 @@ class CustomerResource extends Resource
                         'Thành Viên Thân Thiết' => 'Thành Viên Thân Thiết',
                         'Thành Viên Mới' => 'Thành Viên Mới',
                     ])
-                    ->label('Hạng thành viên'),
+                    ->label('Hạng thành viên')
+                    ->query(function (Builder $query, array $data): Builder {
+                        $tier = $data['value'] ?? null;
+                        if (blank($tier)) {
+                            return $query;
+                        }
+
+                        $validStatuses = [
+                            OrderStatus::Confirmed->value,
+                            OrderStatus::Processing->value,
+                            OrderStatus::Shipped->value,
+                            OrderStatus::Delivered->value,
+                        ];
+                        $placeholders = implode(',', array_fill(0, count($validStatuses), '?'));
+                        $sumSubquery = "(SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE orders.customer_id = customers.id AND orders.status IN ({$placeholders}))";
+
+                        return match ($tier) {
+                            'VIP Diamond' => $query->whereRaw("{$sumSubquery} >= ?", [...$validStatuses, 20_000_000]),
+                            'Thành Viên Thân Thiết' => $query->whereRaw("{$sumSubquery} >= ? AND {$sumSubquery} < ?", [...$validStatuses, 5_000_000, ...$validStatuses, 20_000_000]),
+                            'Thành Viên Mới' => $query->whereRaw("{$sumSubquery} < ?", [...$validStatuses, 5_000_000]),
+                            default => $query,
+                        };
+                    }),
 
                 Filter::make('has_referrals')
                     ->label('Có giới thiệu')
@@ -254,19 +301,12 @@ class CustomerResource extends Resource
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
-                    BulkAction::make('enable_2fa')
-                        ->label('Bật 2FA')
-                        ->icon('heroicon-o-shield-check')
-                        ->color('success')
-                        ->requiresConfirmation()
-                        ->action(fn (Collection $records) => $records->each(fn ($record) => $record->update(['two_factor_enabled' => true])))
-                        ->deselectRecordsAfterCompletion(),
-
                     BulkAction::make('disable_2fa')
                         ->label('Tắt 2FA')
                         ->icon('heroicon-o-shield-exclamation')
                         ->color('warning')
                         ->requiresConfirmation()
+                        ->authorize(fn (): bool => auth()->user()?->can('update_customer') ?? false)
                         ->action(fn (Collection $records) => $records->each(fn ($record) => $record->update(['two_factor_enabled' => false, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])))
                         ->deselectRecordsAfterCompletion(),
 
@@ -275,6 +315,7 @@ class CustomerResource extends Resource
                         ->icon('heroicon-o-arrow-right-on-rectangle')
                         ->color('danger')
                         ->requiresConfirmation()
+                        ->authorize(fn (): bool => auth()->user()?->can('update_customer') ?? false)
                         ->action(fn (Collection $records) => $records->each(function ($record) {
                             $record->active_sessions = [];
                             $record->saveQuietly();
@@ -286,6 +327,7 @@ class CustomerResource extends Resource
                         ->icon('heroicon-o-arrow-path')
                         ->color('gray')
                         ->requiresConfirmation()
+                        ->authorize(fn (): bool => auth()->user()?->can('update_customer') ?? false)
                         ->action(fn (Collection $records) => $records->each(fn ($record) => $record->update(['loyalty_points' => 0])))
                         ->deselectRecordsAfterCompletion(),
                 ]),
@@ -296,6 +338,14 @@ class CustomerResource extends Resource
     {
         return parent::getEloquentQuery()
             ->withSum('orders', 'total_amount')
+            ->withSum([
+                'orders as valid_orders_sum_total_amount' => fn (Builder $query) => $query->whereIn('status', [
+                    OrderStatus::Confirmed->value,
+                    OrderStatus::Processing->value,
+                    OrderStatus::Shipped->value,
+                    OrderStatus::Delivered->value,
+                ]),
+            ], 'total_amount')
             ->withCount(['referrals', 'addresses', 'auditLogs'])
             ->with('referrer');
     }
@@ -313,6 +363,13 @@ class CustomerResource extends Resource
     {
         return [
             'index' => ListCustomers::route('/'),
+            'view' => ViewCustomer::route('/{record}'),
+            'edit' => EditCustomer::route('/{record}/edit'),
         ];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'phone'];
     }
 }

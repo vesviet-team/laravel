@@ -17,9 +17,17 @@ class ProvinceResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-map';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Orders';
+    protected static string|\UnitEnum|null $navigationGroup = 'Bán hàng';
+
+    protected static ?string $navigationLabel = 'Tỉnh / Thành phố';
+
+    protected static ?string $modelLabel = 'Tỉnh / Thành phố';
+
+    protected static ?string $pluralModelLabel = 'Tỉnh / Thành phố';
 
     protected static ?int $navigationSort = 3;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function canCreate(): bool
     {

@@ -342,13 +342,16 @@ class ChallengerM5RemediationVerificationTest extends TestCase
         $seeder->run();
         $count3 = Banner::count();
 
-        $this->assertEquals(7, $count1);
-        $this->assertEquals(7, $count2);
-        $this->assertEquals(7, $count3);
+        $this->assertEquals(10, $count1);
+        $this->assertEquals(10, $count2);
+        $this->assertEquals(10, $count3);
 
         // Verify distribution
         $this->assertEquals(2, Banner::where('position', Banner::POSITION_HERO_SLIDER)->count());
         $this->assertEquals(2, Banner::where('position', Banner::POSITION_HOME_PROMO_2COL)->count());
         $this->assertEquals(3, Banner::where('position', Banner::POSITION_HOME_COLLECTION_3COL)->count());
+        $this->assertEquals(1, Banner::where('position', Banner::POSITION_TOP_ANNOUNCEMENT)->count());
+        $this->assertEquals(1, Banner::where('position', Banner::POSITION_CATALOG_HEADER)->count());
+        $this->assertEquals(1, Banner::where('position', Banner::POSITION_BLOG_SIDEBAR)->count());
     }
 }

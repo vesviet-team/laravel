@@ -32,9 +32,17 @@ class OrderResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Orders';
+    protected static string|\UnitEnum|null $navigationGroup = 'Bán hàng';
+
+    protected static ?string $navigationLabel = 'Đơn hàng';
+
+    protected static ?string $modelLabel = 'Đơn hàng';
+
+    protected static ?string $pluralModelLabel = 'Đơn hàng';
 
     protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'order_number';
 
     public static function form(Schema $schema): Schema
     {
@@ -145,6 +153,7 @@ class OrderResource extends Resource
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->requiresConfirmation()
+                    ->authorize('update')
                     ->modalHeading('Xác nhận huỷ đơn hàng')
                     ->modalDescription('Bạn có chắc chắn muốn huỷ đơn hàng này? Hệ thống sẽ tự động hoàn trả số lượng tồn kho sản phẩm vào kho hàng.')
                     ->modalSubmitActionLabel('Xác nhận huỷ')
@@ -186,5 +195,10 @@ class OrderResource extends Resource
             'index' => ListOrders::route('/'),
             'edit' => EditOrder::route('/{record}/edit'),
         ];
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['order_number', 'customer_name', 'phone', 'email'];
     }
 }

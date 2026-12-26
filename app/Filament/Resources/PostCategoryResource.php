@@ -30,7 +30,13 @@ class PostCategoryResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Blog & CMS';
+    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung & Blog';
+
+    protected static ?string $navigationLabel = 'Danh mục bài viết';
+
+    protected static ?string $modelLabel = 'Danh mục bài viết';
+
+    protected static ?string $pluralModelLabel = 'Danh mục bài viết';
 
     protected static ?int $navigationSort = 2;
 

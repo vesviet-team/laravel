@@ -27,22 +27,31 @@ class FlashSaleResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $navigationLabel = 'Flash Sale';
+
+    protected static ?string $modelLabel = 'Flash Sale';
+
+    protected static ?string $pluralModelLabel = 'Flash Sale';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextInput::make('name')->required()->maxLength(255),
+                TextInput::make('name')->label('Tên chương trình')->required()->maxLength(255),
                 Select::make('status')
+                    ->label('Trạng thái')
                     ->options([
-                        'active' => 'Active',
-                        'inactive' => 'Inactive',
+                        'active' => 'Hoạt động',
+                        'inactive' => 'Tạm ẩn',
                     ])
                     ->default('active')
                     ->required(),
-                DateTimePicker::make('start_time')->required(),
-                DateTimePicker::make('end_time')->required(),
+                DateTimePicker::make('start_time')->label('Bắt đầu')->required(),
+                DateTimePicker::make('end_time')->label('Kết thúc')->required()->after('start_time'),
             ]);
     }
 
@@ -50,11 +59,17 @@ class FlashSaleResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('start_time')->dateTime()->sortable(),
-                TextColumn::make('end_time')->dateTime()->sortable(),
+                TextColumn::make('name')->label('Tên chương trình')->searchable()->sortable(),
+                TextColumn::make('start_time')->label('Bắt đầu')->dateTime('d/m/Y H:i')->sortable(),
+                TextColumn::make('end_time')->label('Kết thúc')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('status')
+                    ->label('Trạng thái')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'active' => 'Hoạt động',
+                        'inactive' => 'Tạm ẩn',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
                         'inactive' => 'danger',
@@ -63,9 +78,10 @@ class FlashSaleResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')
+                    ->label('Trạng thái')
                     ->options([
-                        'active' => 'Active',
-                        'inactive' => 'Inactive',
+                        'active' => 'Hoạt động',
+                        'inactive' => 'Tạm ẩn',
                     ]),
             ])
             ->recordActions([

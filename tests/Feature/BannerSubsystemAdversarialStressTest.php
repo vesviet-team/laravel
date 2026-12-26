@@ -300,10 +300,13 @@ test('vector 5: BannerSeeder is 100% idempotent across 5 consecutive runs with e
     for ($run = 1; $run <= 5; $run++) {
         $seeder->run();
 
-        expect(Banner::count())->toBe(7);
+        expect(Banner::count())->toBe(10);
         expect(Banner::where('position', Banner::POSITION_HERO_SLIDER)->count())->toBe(2);
         expect(Banner::where('position', Banner::POSITION_HOME_PROMO_2COL)->count())->toBe(2);
         expect(Banner::where('position', Banner::POSITION_HOME_COLLECTION_3COL)->count())->toBe(3);
+        expect(Banner::where('position', Banner::POSITION_TOP_ANNOUNCEMENT)->count())->toBe(1);
+        expect(Banner::where('position', Banner::POSITION_CATALOG_HEADER)->count())->toBe(1);
+        expect(Banner::where('position', Banner::POSITION_BLOG_SIDEBAR)->count())->toBe(1);
     }
 });
 

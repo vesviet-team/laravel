@@ -18,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -30,6 +31,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 class CategoryResource extends Resource
@@ -38,7 +40,13 @@ class CategoryResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sản phẩm & Cửa hàng';
+
+    protected static ?string $navigationLabel = 'Danh mục sản phẩm';
+
+    protected static ?string $modelLabel = 'Danh mục';
+
+    protected static ?string $pluralModelLabel = 'Danh mục sản phẩm';
 
     protected static ?int $navigationSort = 2;
 
@@ -133,6 +141,7 @@ class CategoryResource extends Resource
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Ảnh')
+                    ->disk('public')
                     ->size(50),
                 TextColumn::make('name')
                     ->label('Tên danh mục')
@@ -212,7 +221,19 @@ class CategoryResource extends Resource
                     Action::make('duplicate')
                         ->label('Nhân bản')
                         ->icon('heroicon-o-document-duplicate')
-                        ->action(fn (Category $record) => $record->replicate()->push())
+                        ->authorize('create')
+                        ->action(function (Category $record): void {
+                            $copy = $record->replicate(['active_products_count']);
+                            $copy->name = $record->name.' (Bản sao)';
+                            $copy->slug = $record->slug.'-copy-'.Str::lower(Str::random(5));
+                            $copy->save();
+
+                            Notification::make()
+                                ->title('Đã nhân bản danh mục')
+                                ->body("Danh mục mới: {$copy->name}")
+                                ->success()
+                                ->send();
+                        })
                         ->requiresConfirmation(),
                     Action::make('view_products')
                         ->label('Xem sản phẩm')
@@ -227,21 +248,32 @@ class CategoryResource extends Resource
                     BulkAction::make('show')
                         ->label('Hiện')
                         ->icon('heroicon-o-eye')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_category') ?? false)
                         ->action(fn ($records) => $records->each->update(['is_visible' => true])),
                     BulkAction::make('hide')
                         ->label('Ẩn')
                         ->icon('heroicon-o-eye-slash')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_category') ?? false)
                         ->action(fn ($records) => $records->each->update(['is_visible' => false])),
                     BulkAction::make('reorder')
-                        ->label('Sắp xếp lại (đặt sort_order = ID)')
+                        ->label('Sắp xếp lại tuần tự')
                         ->icon('heroicon-o-arrows-right-left')
-                        ->action(fn ($records) => $records->each->update(['sort_order' => $records->pluck('id')->search(fn ($id) => $id)])),
+                        ->authorize(fn (): bool => auth()->user()?->can('update_category') ?? false)
+                        ->action(function ($records): void {
+                            $records->values()->each(
+                                fn (Category $record, int $index) => $record->update(['sort_order' => $index + 1])
+                            );
+                        }),
                 ]),
             ])
             ->defaultSort('sort_order', 'asc')
-            ->defaultSort('name', 'asc')
             ->paginated([20, 50, 100])
             ->striped();
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withCount('activeProducts');
     }
 
     public static function getRelations(): array

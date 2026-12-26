@@ -19,6 +19,8 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SellerProfileResource extends Resource
 {
@@ -26,11 +28,17 @@ class SellerProfileResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-storefront';
 
-    protected static ?string $navigationLabel = 'Sellers';
+    protected static ?string $navigationLabel = 'Cửa hàng (Sellers)';
 
-    protected static ?string $modelLabel = 'Seller';
+    protected static ?string $modelLabel = 'Cửa hàng';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
+    protected static ?string $pluralModelLabel = 'Cửa hàng';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Sản phẩm & Cửa hàng';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $recordTitleAttribute = 'shop_name';
 
     public static function form(Schema $schema): Schema
     {
@@ -46,9 +54,11 @@ class SellerProfileResource extends Resource
                     ->label('Tên Shop'),
                 TextInput::make('subdomain')
                     ->required()
-                    ->maxLength(255)
+                    ->maxLength(63)
+                    ->regex('/^[a-z0-9][a-z0-9\-]{0,61}[a-z0-9]$|^[a-z0-9]{1,63}$/')
+                    ->unique(table: 'seller_profiles', column: 'subdomain', ignoreRecord: true)
                     ->label('Subdomain (cố định)')
-                    ->disabled()
+                    ->disabledOn('edit')
                     ->helperText('Subdomain không thể thay đổi sau khi tạo (dùng bởi Spatie tenant resolution).'),
                 TextInput::make('shop_slug')
                     ->label('Shop Slug (/shop/{slug})')
@@ -74,9 +84,14 @@ class SellerProfileResource extends Resource
                     ->required()
                     ->default('active')
                     ->label('Trạng thái'),
-                TextInput::make('shipping_type')
+                Select::make('shipping_type')
+                    ->options([
+                        'freeship' => 'Miễn phí vận chuyển',
+                        'flat_rate' => 'Phí cố định',
+                        'carrier' => 'Theo đơn vị vận chuyển',
+                    ])
                     ->default('freeship')
-                    ->maxLength(255)
+                    ->required()
                     ->label('Loại vận chuyển'),
                 TextInput::make('shipping_fee')
                     ->numeric()
@@ -144,6 +159,14 @@ class SellerProfileResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
     }
 
     public static function getPages(): array

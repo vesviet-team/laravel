@@ -158,6 +158,7 @@ class CatalogController extends Controller
 
         // Header banner (position = catalog_header)
         class_exists(Banner::class);
+        /** @var mixed $catalogHeaderBanner */
         $catalogHeaderBanner = Cache::remember(
             'catalog_header_banner',
             3600,

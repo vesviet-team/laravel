@@ -7,10 +7,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('banner seeder populates exactly 7 scandinavian furniture banners', function () {
+test('banner seeder populates exactly 10 scandinavian furniture banners', function () {
     $this->seed(BannerSeeder::class);
 
-    expect(Banner::count())->toBe(7);
+    expect(Banner::count())->toBe(10);
 });
 
 test('banner seeder correctly distributes banners across expected positions', function () {
@@ -133,29 +133,32 @@ test('banner seeder populates home collection 3-col banners with correct attribu
     }
 });
 
-test('banner seeder is idempotent and produces exactly 7 banners when executed multiple times', function () {
+test('banner seeder is idempotent and produces exactly 10 banners when executed multiple times', function () {
     // First run
     $this->seed(BannerSeeder::class);
-    expect(Banner::count())->toBe(7);
+    expect(Banner::count())->toBe(10);
 
     // Second run
     $this->seed(BannerSeeder::class);
-    expect(Banner::count())->toBe(7);
+    expect(Banner::count())->toBe(10);
 
     // Third run
     $this->seed(BannerSeeder::class);
-    expect(Banner::count())->toBe(7);
+    expect(Banner::count())->toBe(10);
 
     // Ensure all positions retain expected counts
     expect(Banner::where('position', Banner::POSITION_HERO_SLIDER)->count())->toBe(2)
         ->and(Banner::where('position', Banner::POSITION_HOME_PROMO_2COL)->count())->toBe(2)
-        ->and(Banner::where('position', Banner::POSITION_HOME_COLLECTION_3COL)->count())->toBe(3);
+        ->and(Banner::where('position', Banner::POSITION_HOME_COLLECTION_3COL)->count())->toBe(3)
+        ->and(Banner::where('position', Banner::POSITION_TOP_ANNOUNCEMENT)->count())->toBe(1)
+        ->and(Banner::where('position', Banner::POSITION_CATALOG_HEADER)->count())->toBe(1)
+        ->and(Banner::where('position', Banner::POSITION_BLOG_SIDEBAR)->count())->toBe(1);
 });
 
 test('database seeder executes complete application seed including banner seeder', function () {
     $this->seed(DatabaseSeeder::class);
 
-    expect(Banner::count())->toBe(7);
+    expect(Banner::count())->toBe(10);
 
     $heroSlides = Banner::position(Banner::POSITION_HERO_SLIDER)->active()->ordered()->get();
     expect($heroSlides)->toHaveCount(2);

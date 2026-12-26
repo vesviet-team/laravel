@@ -41,7 +41,13 @@ class PostResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Blog & CMS';
+    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung & Blog';
+
+    protected static ?string $navigationLabel = 'Bài viết';
+
+    protected static ?string $modelLabel = 'Bài viết';
+
+    protected static ?string $pluralModelLabel = 'Bài viết';
 
     protected static ?int $navigationSort = 1;
 
@@ -248,7 +254,8 @@ class PostResource extends Resource
                     }),
 
                 ToggleColumn::make('is_featured')
-                    ->label('Nổi bật'),
+                    ->label('Nổi bật')
+                    ->disabled(fn (Post $record): bool => ! (auth()->user()?->can('update', $record) ?? false)),
 
                 TextColumn::make('published_at')
                     ->label('Ngày xuất bản')
@@ -283,7 +290,7 @@ class PostResource extends Resource
                     ->label('Nổi bật'),
 
                 Filter::make('published_at')
-                    ->form([
+                    ->schema([
                         DatePicker::make('published_from')->label('Từ ngày'),
                         DatePicker::make('published_until')->label('Đến ngày'),
                     ])

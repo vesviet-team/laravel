@@ -16,6 +16,9 @@ class ReservedRouteRule implements ValidationRule
     protected array $reservedSlugs = [
         'admin',
         'blog',
+        'posts',
+        'seller',
+        'shop',
         'products',
         'categories',
         'cart',

@@ -6,6 +6,7 @@ use App\Filament\Resources\LandingPageResource\Pages\CreateLandingPage;
 use App\Filament\Resources\LandingPageResource\Pages\EditLandingPage;
 use App\Filament\Resources\LandingPageResource\Pages\ListLandingPages;
 use App\Models\LandingPage;
+use App\Rules\ReservedRouteRule;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -35,7 +36,15 @@ class LandingPageResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $navigationLabel = 'Landing Page';
+
+    protected static ?string $modelLabel = 'Landing Page';
+
+    protected static ?string $pluralModelLabel = 'Landing Page';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema
     {
@@ -52,10 +61,7 @@ class LandingPageResource extends Resource
                                 TextInput::make('slug')
                                     ->required()
                                     ->unique(ignoreRecord: true)
-                                    ->notIn(['admin', 'cart', 'checkout', 'login', 'register', 'api', 'products', 'about', 'contact', 'track-order', 'account', 'newsletter', 'wishlist', 'order-tracking', 'password'])
-                                    ->validationMessages([
-                                        'not_in' => 'Slug này trùng với đường dẫn hệ thống đã được đặt trước.',
-                                    ]),
+                                    ->rules([new ReservedRouteRule]),
                                 Select::make('product_id')
                                     ->relationship('product', 'name')
                                     ->searchable()

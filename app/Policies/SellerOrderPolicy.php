@@ -127,6 +127,42 @@ class SellerOrderPolicy
         return false;
     }
 
+    public function forceDeleteAny(User $user): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('force_delete_any_order');
+        }
+
+        return false;
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('restore_any_order');
+        }
+
+        return false;
+    }
+
+    public function replicate(User $user, Order $order): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('replicate_order');
+        }
+
+        return false;
+    }
+
+    public function reorder(User $user): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('reorder_order');
+        }
+
+        return false;
+    }
+
     // ─── Private helpers ────────────────────────────────────────────────────
 
     private function isSellerPanel(): bool

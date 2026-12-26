@@ -35,7 +35,13 @@ class PageResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Blog & CMS';
+    protected static string|\UnitEnum|null $navigationGroup = 'Nội dung & Blog';
+
+    protected static ?string $navigationLabel = 'Trang tĩnh';
+
+    protected static ?string $modelLabel = 'Trang tĩnh';
+
+    protected static ?string $pluralModelLabel = 'Trang tĩnh';
 
     protected static ?int $navigationSort = 3;
 

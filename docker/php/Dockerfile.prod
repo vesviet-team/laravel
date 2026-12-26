@@ -39,6 +39,10 @@ COPY . .
 # Install dependencies (production)
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
+# Publish Filament assets matching locked vendor version
+RUN rm -rf public/css/filament public/js/filament public/fonts/filament \
+    && php artisan filament:assets --no-interaction
+
 # Set correct permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache

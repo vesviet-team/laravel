@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+vendor
+.env
+.env.*
+!.env.example
+public/hot
+public/storage
+database/*.sqlite
+database/*.sqlite-shm
+database/*.sqlite-wal
+storage/logs/*.log
+.phpunit.cache
+.phpunit.result.cache
+phpunit.result.cache

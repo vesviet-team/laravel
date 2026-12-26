@@ -68,6 +68,7 @@ class BlogController extends Controller
 
         // Sidebar banner (position = blog_sidebar)
         class_exists(Banner::class);
+        /** @var mixed $blogSidebarBanner */
         $blogSidebarBanner = Cache::remember(
             'blog_sidebar_banner',
             3600,

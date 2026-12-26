@@ -48,13 +48,15 @@ class PromotionRuleResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
-    protected static ?string $navigationLabel = 'Chương Trình Khuyến Mãi';
+    protected static ?string $navigationLabel = 'Chương trình khuyến mãi';
 
     protected static ?string $modelLabel = 'Chương trình khuyến mãi';
 
     protected static ?string $pluralModelLabel = 'Chương trình khuyến mãi';
 
     protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function getNavigationBadge(): ?string
     {
@@ -512,6 +514,7 @@ class PromotionRuleResource extends Resource
 
                 ToggleColumn::make('is_active')
                     ->label('Kích Hoạt')
+                    ->disabled(fn (PromotionRule $record): bool => ! (auth()->user()?->can('update', $record) ?? false))
                     ->sortable(),
             ])
             ->defaultSort('priority', 'asc')
@@ -563,7 +566,7 @@ class PromotionRuleResource extends Resource
                     ->color('gray')
                     ->mutateRecordDataUsing(function (array $data): array {
                         $data['name'] = $data['name'].' (Bản sao)';
-                        $data['code'] = ! empty($data['code']) ? $data['code'].'_COPY' : null;
+                        $data['code'] = ! empty($data['code']) ? $data['code'].'_COPY_'.strtoupper(Str::random(4)) : null;
                         $data['used_count'] = 0;
                         $data['is_active'] = false;
 
@@ -579,6 +582,7 @@ class PromotionRuleResource extends Resource
                         ->label('Kích hoạt các mục chọn')
                         ->icon('heroicon-m-check-circle')
                         ->color('success')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_promotion::rule') ?? false)
                         ->requiresConfirmation()
                         ->action(fn ($records) => $records->each->update(['is_active' => true])),
 
@@ -586,6 +590,7 @@ class PromotionRuleResource extends Resource
                         ->label('Tạm dừng các mục chọn')
                         ->icon('heroicon-m-x-circle')
                         ->color('warning')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_promotion::rule') ?? false)
                         ->requiresConfirmation()
                         ->action(fn ($records) => $records->each->update(['is_active' => false])),
 

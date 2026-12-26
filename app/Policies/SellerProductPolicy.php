@@ -122,6 +122,42 @@ class SellerProductPolicy
         return false;
     }
 
+    public function forceDeleteAny(User $user): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('force_delete_any_product');
+        }
+
+        return false;
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('restore_any_product');
+        }
+
+        return false;
+    }
+
+    public function replicate(User $user, Product $product): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('replicate_product');
+        }
+
+        return false;
+    }
+
+    public function reorder(User $user): bool
+    {
+        if (! $this->isSellerPanel()) {
+            return $user->can('reorder_product');
+        }
+
+        return false;
+    }
+
     // ─── Private helpers ────────────────────────────────────────────────────
 
     private function isSellerPanel(): bool

@@ -42,6 +42,9 @@ return [
     ), fn (string $role) => $role !== '' && ! str_contains($role, '|')))
         ?: ['super_admin', 'panel_user'],
 
+    'admin_email' => env('ADMIN_EMAIL'),
+    'admin_pass' => env('ADMIN_PASS'),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Guards

@@ -23,6 +23,7 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -43,7 +44,13 @@ class ProductResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sản phẩm & Cửa hàng';
+
+    protected static ?string $navigationLabel = 'Sản phẩm';
+
+    protected static ?string $modelLabel = 'Sản phẩm';
+
+    protected static ?string $pluralModelLabel = 'Sản phẩm';
 
     protected static ?int $navigationSort = 1;
 
@@ -223,7 +230,7 @@ class ProductResource extends Resource
                             ->placeholder('Nhấn Enter để thêm tag')
                             ->columnSpanFull()
                             ->helperText('Các tag dùng cho bộ lọc mặt (faceted navigation) trên catalog.'),
-                        KeyValue::make('attributes_json')
+                        KeyValue::make('technical_attributes')
                             ->label('Thuộc tính kỹ thuật (JSON)')
                             ->keyLabel('Tên thuộc tính')
                             ->valueLabel('Giá trị')
@@ -303,6 +310,7 @@ class ProductResource extends Resource
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Ảnh')
+                    ->disk('public')
                     ->circular()
                     ->size(50),
                 TextColumn::make('name')
@@ -313,7 +321,7 @@ class ProductResource extends Resource
                     ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
 
-                        return strlen($state) > 50 ? $state : null;
+                        return mb_strlen((string) $state) > 50 ? $state : null;
                     }),
                 TextColumn::make('sku')
                     ->label('SKU')
@@ -427,17 +435,33 @@ class ProductResource extends Resource
                     Action::make('duplicate')
                         ->label('Nhân bản')
                         ->icon('heroicon-o-document-duplicate')
-                        ->action(fn (Product $record) => $record->replicate()->push())
+                        ->authorize('create')
+                        ->action(function (Product $record): void {
+                            $copy = $record->replicate();
+                            $copy->name = $record->name.' (Bản sao)';
+                            $copy->slug = $record->slug.'-copy-'.Str::lower(Str::random(5));
+                            $copy->sku = $record->sku ? $record->sku.'-COPY-'.strtoupper(Str::random(4)) : null;
+                            $copy->status = 'draft';
+                            $copy->save();
+
+                            Notification::make()
+                                ->title('Đã nhân bản sản phẩm')
+                                ->body("Bản sao nháp: {$copy->name}")
+                                ->success()
+                                ->send();
+                        })
                         ->requiresConfirmation(),
                     Action::make('toggle_featured')
                         ->label(fn (Product $record): string => $record->is_featured ? 'Bỏ nổi bật' : 'Đặt nổi bật')
                         ->icon(fn (Product $record): string => $record->is_featured ? 'heroicon-o-star' : 'heroicon-o-star')
                         ->color(fn (Product $record): string => $record->is_featured ? 'warning' : 'primary')
+                        ->authorize('update')
                         ->action(fn (Product $record) => $record->update(['is_featured' => ! $record->is_featured])),
                     Action::make('toggle_visible')
                         ->label(fn (Product $record): string => $record->is_visible ? 'Ẩn khỏi catalog' : 'Hiện trong catalog')
                         ->icon(fn (Product $record): string => $record->is_visible ? 'heroicon-o-eye-slash' : 'heroicon-o-eye')
                         ->color(fn (Product $record): string => $record->is_visible ? 'gray' : 'primary')
+                        ->authorize('update')
                         ->action(fn (Product $record) => $record->update(['is_visible' => ! $record->is_visible])),
                 ]),
             ])
@@ -448,28 +472,34 @@ class ProductResource extends Resource
                         ->label('Xuất bản')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_product') ?? false)
                         ->action(fn ($records) => $records->each->update(['status' => 'published', 'published_at' => now()])),
                     BulkAction::make('draft')
                         ->label('Chuyển sang bản nháp')
                         ->icon('heroicon-o-pencil')
                         ->color('warning')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_product') ?? false)
                         ->action(fn ($records) => $records->each->update(['status' => 'draft'])),
                     BulkAction::make('archive')
                         ->label('Lưu trữ')
                         ->icon('heroicon-o-archive-box')
                         ->color('danger')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_product') ?? false)
                         ->action(fn ($records) => $records->each->update(['status' => 'archived'])),
                     BulkAction::make('feature')
                         ->label('Đặt nổi bật')
                         ->icon('heroicon-o-star')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_product') ?? false)
                         ->action(fn ($records) => $records->each->update(['is_featured' => true])),
                     BulkAction::make('unfeature')
                         ->label('Bỏ nổi bật')
                         ->icon('heroicon-o-star')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_product') ?? false)
                         ->action(fn ($records) => $records->each->update(['is_featured' => false])),
                     BulkAction::make('hide')
                         ->label('Ẩn khỏi catalog')
                         ->icon('heroicon-o-eye-slash')
+                        ->authorize(fn (): bool => auth()->user()?->can('update_product') ?? false)
                         ->action(fn ($records) => $records->each->update(['is_visible' => false])),
                 ]),
             ])

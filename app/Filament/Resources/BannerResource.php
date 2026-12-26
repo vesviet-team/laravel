@@ -21,6 +21,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -36,7 +37,15 @@ class BannerResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Marketing';
 
+    protected static ?string $navigationLabel = 'Banner';
+
+    protected static ?string $modelLabel = 'Banner';
+
+    protected static ?string $pluralModelLabel = 'Banner';
+
     protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema
     {
@@ -74,7 +83,7 @@ class BannerResource extends Resource
                             ->downloadable()
                             ->previewable(true)
                             ->maxSize(10240)
-                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->required(fn (string $operation, Get $get): bool => $operation === 'create' && $get('position') !== Banner::POSITION_TOP_ANNOUNCEMENT)
                             ->dehydrated(fn ($state) => filled($state))
                             ->columnSpanFull()
                             ->helperText('Tải lên ảnh chất lượng cao (tối đa 10MB). Khuyến nghị tỷ lệ 16:9 hoặc theo vị trí hiển thị.'),
@@ -106,6 +115,7 @@ class BannerResource extends Resource
                             ->label('Vị trí hiển thị')
                             ->options(Banner::POSITIONS)
                             ->default('hero_slider')
+                            ->live()
                             ->required()
                             ->searchable()
                             ->helperText('Chọn khu vực hiển thị banner.'),
